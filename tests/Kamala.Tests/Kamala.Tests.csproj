@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Kamala.Api\Kamala.Api.csproj" />
+    <!-- Aliased: Kamala.Web also declares a global Program class. -->
+    <ProjectReference Include="..\..\src\Kamala.Web\Kamala.Web.csproj" Aliases="web" />
   </ItemGroup>
 
 </Project>

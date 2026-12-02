@@ -25,6 +25,34 @@
   const downloadAll = $("download-all");
 
   let files = [];
+  let available = true;
+
+  // ---------------------------------------------------------------- server capabilities
+
+  /**
+   * True when /v1/capabilities says the server can run this tool. `requires` is "imageEditing",
+   * "aiUpscale" or a conversion "from>to" (e.g. "word>pdf"). Unknown keys count as unavailable.
+   */
+  function isAvailable(caps, requires) {
+    if (!requires) return true;
+    if (requires.includes(">")) {
+      const [from, to] = requires.split(">");
+      return (caps.conversions || []).some((c) => c.from === from && c.to === to && c.available);
+    }
+    return caps[requires] === true;
+  }
+
+  // Ask the server up front so nobody uploads a file for a tool whose engine is missing (e.g. no LibreOffice).
+  // If the check itself fails, leave the tool usable: the upload reports its own error.
+  fetch(`${api}/v1/capabilities`, { headers: { Accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((caps) => {
+      if (!caps) return;
+      available = isAvailable(caps, page.dataset.requires);
+      $("unavailable").hidden = available;
+      renderFiles();
+    })
+    .catch(() => {});
 
   // ---------------------------------------------------------------- option values
 
@@ -133,7 +161,7 @@
       li.append(name, size, remove);
       return li;
     }));
-    run.disabled = files.length === 0;
+    run.disabled = files.length === 0 || !available;
   }
 
   input.addEventListener("change", () => { setFiles([...input.files]); input.value = ""; });
@@ -145,7 +173,7 @@
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!files.length) return;
+    if (!files.length || !available) return;
     const options = { ...builders[panel](readOptions()), ...preset };
     const body = new FormData();
     files.forEach((f) => body.append("files", f, f.name));

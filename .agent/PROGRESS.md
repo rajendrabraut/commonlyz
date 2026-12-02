@@ -29,3 +29,11 @@ STATUS: IN_PROGRESS
 - Results: Image to PDF (2 pages, 445 KB, 5 s); PDF to JPG / PNG (2 pages each); PDF to Word; Image to Word; Convert image; Compress (66% smaller); Resize to 640x480; Crop; Aspect ratio 1:1; Rotate; Enhance; Reduce quality (95% smaller); AI upscale 2x (320x240 to 640x480, 22 s). Resize with no size shows "Give a width, a height, or both." No console errors.
 - Not covered locally: Word to PDF/JPG, DOC to DOCX (no LibreOffice; CI Files run covers them). Word pages don't warn up front when the server lacks LibreOffice (follow-up, R-008).
 - Servers stopped.
+
+## 2026-12-03 — T-011 Tool pages check server capabilities (R-008) — DONE
+- Changed: `ToolCatalog` `Tool.Requires` (`imageEditing`, `aiUpscale` or a conversion `from>to`); `Tool.cshtml` `data-requires` + `#unavailable` notice; `tool.js` fetches `/v1/capabilities` on load and keeps Run disabled with the notice when the engine is missing (fails open if the check itself errors); `.notice` style; new `ToolCatalogTests` (Kamala.Web referenced from tests under alias `web`, since both hosts declare `Program`).
+- Verification:
+  - `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors (SDK 10.0.404)
+  - `dotnet test tests/Kamala.Tests -c Release` → 72 passed, 0 failed (no local engines: engine tests return early; CI runs them)
+  - Browser (API :5280, Web :5290): no engines → Word to PDF shows notice, Run stays disabled with a file selected; stub reporting `word>pdf` only → Word to PDF enabled, Compress image disabled; API unreachable → page stays usable. No console errors.
+- Not run: `tests/Commonlyz.Tests` (needs Docker or SQL Server; no Kamala change touches it).

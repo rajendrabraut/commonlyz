@@ -3,10 +3,11 @@
     ViewData["Title"] = Model.Title;
 }
 
-<section class="tool-page" data-tool="@Model.Slug" data-endpoint="@Model.Endpoint" data-panel="@Model.Panel" data-preset="@Model.Preset">
+<section class="tool-page" data-tool="@Model.Slug" data-endpoint="@Model.Endpoint" data-panel="@Model.Panel" data-preset="@Model.Preset" data-requires="@Model.Requires">
     <a class="back" href="/">← All tools</a>
     <h1>@Model.Title</h1>
     <p class="lead">@Model.Summary</p>
+    <p class="notice" id="unavailable" role="status" hidden>This tool is not available on this server right now. Please try another tool or come back later.</p>
 
     <div class="workspace">
         <div class="files-column">

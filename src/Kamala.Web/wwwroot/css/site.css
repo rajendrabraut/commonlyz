@@ -103,6 +103,7 @@ button.link:hover { color: var(--danger); }
 .progress .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); opacity: .25; transition: width .2s; }
 .progress .label { position: relative; display: block; text-align: center; line-height: 30px; font-size: .9rem; }
 .error { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--danger); }
+.notice { margin: 0 0 18px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--danger); }
 .muted { color: var(--muted); font-size: .9rem; margin: 0; }
 
 .results { margin-top: 28px; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
