@@ -37,3 +37,22 @@ STATUS: IN_PROGRESS
   - `dotnet test tests/Kamala.Tests -c Release` → 72 passed, 0 failed (no local engines: engine tests return early; CI runs them)
   - Browser (API :5280, Web :5290): no engines → Word to PDF shows notice, Run stays disabled with a file selected; stub reporting `word>pdf` only → Word to PDF enabled, Compress image disabled; API unreachable → page stays usable. No console errors.
 - Not run: `tests/Commonlyz.Tests` (needs Docker or SQL Server; no Kamala change touches it).
+
+## 2026-12-03 — T-013 Project automation — DONE (branch agent/project-automation, stacked on agent/files-converter)
+- Changed: `CLAUDE.md`, `.agent/README.md` (state formats), `.claude/skills/pilot{,-intake,-status,-plan,-build,-review,-deliver,-doctor}`, `.claude/agents/{security-reviewer,architecture-reviewer,verifier}.md`, `.claude/hooks/guard.ps1` + `guard.tests.ps1`, `.claude/settings.json` (permissions, hook).
+- Verification: `pwsh .claude/hooks/guard.tests.ps1` → 39/39 (deny: merge, push main, force, --no-verify, commit on main; ask: installs, recursive deletes, reset --hard, rebase, workflow/props/.env/guard edits; allow: normal git, gates, build-output deletes). Template `install.ps1` into a fresh repo → 16 files; re-run → 0 added, 16 kept, existing CLAUDE.md untouched. Skills and agents load in Claude Code (listed after reload).
+- Not run: a full `/pilot` loop on a real task (first use will be the test).
+- Decisions: D-014, D-015 · Next: owner reviews D-014; try `/pilot-status`.
+
+## 2026-12-03 — T-012 Dependency scripts — DONE (commit a62b40d, branch agent/files-converter)
+- Changed: `eng/doctor.ps1` (read-only dependency check, `-Json`), `eng/kamala.ps1` (`setup` / `test` / `run`), README "Run locally".
+- Verification: `pwsh eng/kamala.ps1 setup` on a bare Windows 11 PC installed Rust (GNU toolchain), Python 3.13, the hash-pinned venv, the SHA-256-checked model, LibreOffice and gh. `pwsh eng/kamala.ps1 test -RequireEngines` → cargo 11 passed; Kamala.Tests 72 passed, 0 skipped (Word conversions and AI upscale exercised locally for the first time).
+
+## 2026-12-03 — T-014 Review fixes — DONE
+- Reviews: security-reviewer and architecture-reviewer on 17e8541..HEAD (re-run at the owner's request).
+- Security (fixed): guard bypasses — branch switched earlier in a chained command (`git switch main && git commit`), `cd`/`git -C` into another repo, quoted / `heads/` / `HEAD` push refspecs, bundled `-fu`/`-uf` and quoted `+` force pushes, git global options (`--no-pager`) and `env`/`timeout` wrappers, absolute Git Bash paths dropped from delete checks, `commit -n` / `core.hooksPath`, `--no-verify` false positives in commit messages, dependency adds (`dotnet add package`, `cargo add`, `pip install`, `npm install <pkg>`), `git branch -f`. `guard.ps1` now tracks the directory and branch through each step of a chained command. `guard.tests.ps1` → 75/75 (36 new regression cases).
+- Architecture (fixed): project facts removed from generic skills/agents; review/verify base follows the PR base or the parent branch of a stacked branch; one "who writes what" table (CLAUDE.md §5, now accurate); `.agent/README.md` uses `pilot-` names and placeholder ids; PROFILE.md holds no commands and no stale names; convert-image requires `image>png` (a key the API reports); README lists the `Files:Engines:*` settings; D-015 marked REVIEW: no; D-016 records the test→Web reference.
+- Accepted, not changed: duplicated discovery helpers in doctor.ps1 and kamala.ps1 (two scripts; a shared module would cost more than it saves).
+- Verification: `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors. Kamala catalog tests → 2/2 passed. `pwsh .claude/hooks/guard.tests.ps1` → 75/75. Template copy matches the repo's generic files.
+- Not run: Commonlyz tests. Docker was repaired (WSL reinstalled), but the Docker engine stopped partway through the run, so all 71 failures were container-start errors, not test results. CI covers this gate.
+- Pushed: agent/files-converter (a62b40d), agent/project-automation. PR not opened: `gh` is not logged in on this PC.

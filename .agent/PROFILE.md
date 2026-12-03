@@ -14,19 +14,11 @@ Detected 2026-11-21 from manifests (`Commonlyz.slnx`, `*.csproj`, `Directory.Pac
 
 - Package management: NuGet central versions (`Directory.Packages.props`, transitive pinning on), Cargo with `Cargo.lock`, pip `--require-hashes`.
 - Analyzers: `TreatWarningsAsErrors`, `AnalysisLevel=latest-default`, `EnforceCodeStyleInBuild` (Directory.Build.props). Baseline warnings: 0.
-- CI: GitHub Actions `ci.yml` (build + all tests + Docker image), `iis.yml` (IIS on Windows), `files.yml` (Files with real engines).
-- Profiles: no `.agent/profiles/` exist in this repo; Sections 7-10 of CLAUDE.md applied generically.
+- CI: GitHub Actions `ci.yml` (build + all tests + Docker image), `iis.yml` (IIS on Windows), `kamala.yml` (Kamala with real engines).
 - Spec: no `.agent/SPEC.md` exists. Requirements come from the owner's chat requests (see PLAN.md).
 
 ## Commands
-| Gate | Command |
-|---|---|
-| Restore/build | `dotnet build Commonlyz.slnx -c Release` |
-| Tests (.NET, Files) | `dotnet test tests/Kamala.Tests -c Release` with `FILES_IMGCORE`, `FILES_PYTHON`, `FILES_DOCENGINE`, `FILES_MODEL`, `FILES_SOFFICE` |
-| Tests (.NET, platform) | `dotnet test tests/Commonlyz.Tests` (needs Docker or `COMMONLYZ_TEST_SQL`) |
-| Rust build/test | `cargo build --release --locked`, `cargo test --locked` in `engines/imgcore` |
-| Python install | `pip install --require-hashes --no-deps -r engines/docengine/requirements.txt` |
-| Vulnerable packages | `dotnet list package --vulnerable --include-transitive` |
+The gates (commands, when to run them, what they need) are in `CLAUDE.md` §2; this file lists stack and versions only.
 
-Local note: the Claude desktop app virtualizes `%LOCALAPPDATA%`; local engines live under
-`%LOCALAPPDATA%\commonlyz-tools` (imgcore target dirs, docengine venv, model).
+Local engines (from `pwsh eng/kamala.ps1 setup`) live in git-ignored folders of the repo: `engines/imgcore/target`,
+`.venv-docengine`, `models/`. Rust uses the `x86_64-pc-windows-gnu` toolchain (no Visual Studio needed).
