@@ -157,17 +157,14 @@ Adding a conversion is one new `IConversionRoute` class, registered in `AddFiles
 
 ### Run locally
 ```powershell
-cargo build --release --manifest-path engines/imgcore/Cargo.toml
-python -m venv .venv-docengine; .venv-docengine\Scripts\pip install --require-hashes --no-deps -r engines/docengine/requirements.txt
-# model: see MODEL_URL / MODEL_SHA256 in .github/workflows/files.yml; LibreOffice is optional (Word tools)
-$env:Files__Engines__ImgcorePath = "engines\imgcore\target\release\imgcore.exe"
-$env:Files__Engines__PythonPath = ".venv-docengine\Scripts\python.exe"
-$env:Files__Engines__DocEngineDirectory = "engines\docengine"
-$env:Files__Engines__UpscaleModelPath = "models\realesr-general-x4v3.onnx"
-dotnet run --project src/Kamala.Api    # http://localhost:5280
-dotnet run --project src/Kamala.Web    # http://localhost:5290
+pwsh eng/doctor.ps1          # what is installed and what is missing (changes nothing)
+pwsh eng/kamala.ps1 setup    # Rust + imgcore, Python 3.13 + docengine venv, pinned model, LibreOffice, gh
+pwsh eng/kamala.ps1 run      # API http://localhost:5280 + website http://localhost:5290, engines wired in
 ```
-A missing engine only disables its tools (`GET /v1/capabilities` says which work).
+`setup` is safe to re-run and installs per user where it can (LibreOffice's installer asks for admin; skip it with
+`-SkipLibreOffice`). Engines land in git-ignored folders: `engines/imgcore/target`, `.venv-docengine`, `models/`.
+The model URL and SHA-256 are read from `.github/workflows/kamala.yml`, so CI and local use the same pin.
+A missing engine only disables its tools (`GET /v1/capabilities` says which work, and the tool pages show it).
 
 ### Security
 Uploads are identified by their bytes, never by name or Content-Type; ZIP documents are checked for zip bombs; images
@@ -181,3 +178,4 @@ strict CSP with no inline scripts. EXIF/GPS metadata is stripped from edited ima
 `dotnet test tests/Kamala.Tests` runs unit tests always and engine tests when `FILES_IMGCORE`, `FILES_PYTHON`,
 `FILES_DOCENGINE`, `FILES_MODEL` and `FILES_SOFFICE` point at the engines. The `Files` workflow sets them all with
 `FILES_REQUIRE_ENGINES=1`, so in CI a missing engine is a failure, not a skip. `cargo test` covers imgcore itself.
+`pwsh eng/kamala.ps1 test -RequireEngines` runs both locally the way CI does.
