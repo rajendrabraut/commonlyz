@@ -37,3 +37,9 @@ STATUS: IN_PROGRESS
   - `dotnet test tests/Kamala.Tests -c Release` → 72 passed, 0 failed (no local engines: engine tests return early; CI runs them)
   - Browser (API :5280, Web :5290): no engines → Word to PDF shows notice, Run stays disabled with a file selected; stub reporting `word>pdf` only → Word to PDF enabled, Compress image disabled; API unreachable → page stays usable. No console errors.
 - Not run: `tests/Commonlyz.Tests` (needs Docker or SQL Server; no Kamala change touches it).
+
+## 2026-12-03 — T-013 Project automation — DONE (branch agent/project-automation, stacked on agent/files-converter)
+- Changed: `CLAUDE.md`, `.agent/README.md` (state formats), `.claude/skills/pilot{,-intake,-status,-plan,-build,-review,-deliver,-doctor}`, `.claude/agents/{security-reviewer,architecture-reviewer,verifier}.md`, `.claude/hooks/guard.ps1` + `guard.tests.ps1`, `.claude/settings.json` (permissions, hook).
+- Verification: `pwsh .claude/hooks/guard.tests.ps1` → 39/39 (deny: merge, push main, force, --no-verify, commit on main; ask: installs, recursive deletes, reset --hard, rebase, workflow/props/.env/guard edits; allow: normal git, gates, build-output deletes). Template `install.ps1` into a fresh repo → 16 files; re-run → 0 added, 16 kept, existing CLAUDE.md untouched. Skills and agents load in Claude Code (listed after reload).
+- Not run: a full `/pilot` loop on a real task (first use will be the test).
+- Decisions: D-014, D-015 · Next: owner reviews D-014; try `/pilot-status`.

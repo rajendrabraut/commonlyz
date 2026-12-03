@@ -33,6 +33,7 @@ Browser ──> Kamala.Web (MVC, static UI, strict CSP)
 | T-008 | End-to-end local run in browser | done | 13 non-Word tools produced correct output via the MVC UI; Word tools unavailable locally (R-001) |
 | T-009 | Word conversions verified (LibreOffice) | done | CI Files run with /usr/bin/soffice; Word_to_pdf_and_images passed |
 | T-011 | Tool pages check /v1/capabilities before upload (R-008) | done | ToolCatalogTests; browser check: missing engine, available engine, API unreachable |
+| T-013 | Project automation: CLAUDE.md, /pilot commands, reviewer agents, guard hook | done | guard.tests.ps1 39/39; template install test 16 files, no overwrite |
 
 ## Traceability
 | REQ | Tasks | Tests |
