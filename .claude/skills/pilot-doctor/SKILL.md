@@ -5,7 +5,7 @@ description: Check the development environment (SDKs, engines, databases, CLIs) 
 
 # Doctor: what this machine is missing
 
-1. Run the Environment gate from `CLAUDE.md` §2 (here: `pwsh eng/doctor.ps1 -Json`). If the repo has none, check the
+1. Run the Environment gate from `CLAUDE.md` §2 (its machine-readable form, if it has one). If the repo has none, check the
    tools every §2 gate "Needs" with `Get-Command` / `--version`. Never execute `python.exe` / `python3.exe` from a
    `WindowsApps` folder: those are Microsoft Store stubs.
 2. Report a short table: item · present/missing · what it blocks (which gate, which feature) · how to get it.

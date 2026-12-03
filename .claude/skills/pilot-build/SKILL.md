@@ -20,8 +20,8 @@ Rules and gates: `CLAUDE.md` (§2 gates, §3 autonomy, §4 engineering rules, §
 1. Mark it `doing` in PLAN.md.
 2. **Test first** for behavior: write the test, run it, see it fail for the right reason. (Docs/config-only tasks: skip.)
 3. Implement the smallest change that passes, following the folder's existing patterns and the architecture rules.
-4. **Gates**: every gate in `CLAUDE.md` §2 whose "Run when" matches the files you changed (build always, with 0
-   warnings). A gate whose "Needs" are missing is reported "not run, because …", never as passed.
+4. **Gates**: every gate in `CLAUDE.md` §2 whose "Run when" matches the files you changed, named as §2 names them.
+   A gate whose "Needs" are missing is reported "not run, because …", never as passed.
    Red gate → diagnose the root cause (read the error, form one hypothesis, test it). Three honest failed attempts →
    stop, record what was tried in PROGRESS.md, and ask.
 5. **Self-check the diff** (`git diff`): nothing outside the task, no debug code, no secrets, no weakened test, README

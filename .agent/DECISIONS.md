@@ -56,5 +56,9 @@
 - Skills and agents hold no project facts: everything project-specific is in `CLAUDE.md`, so the same files work in any repo via `~/.claude/templates/pilot/install.ps1` (owner chose "repo + reusable template").
 - Alternatives: one big prompt (no enforcement, drifts); separate plugin (more moving parts for one owner).
 
-### D-015 Command names use a `pilot-` prefix
+### D-015 Command names use a `pilot-` prefix — REVIEW: no
 - `/status`, `/plan`, `/review` and `/doctor` are Claude Code built-ins; prefixed names avoid shadowing them.
+
+### D-016 Kamala.Tests may reference Kamala.Web — REVIEW: no
+- Source: architecture review of T-011. `ToolCatalogTests` checks the Web catalog against the API's real `/v1/capabilities` (a Web↔Api contract test), so the test project references Kamala.Web under `extern alias web` (both hosts declare `Program`). Production layering is unchanged: Kamala.Web still references no project.
+- Consequence: Kamala.Web's `appsettings.json` is copied over the Api's in the test output folder. Harmless today (the test host's content root is `src/Kamala.Api`); tests must not read configuration from the output folder.

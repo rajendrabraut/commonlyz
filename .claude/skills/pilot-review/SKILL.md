@@ -6,19 +6,23 @@ argument-hint: "[branch (default) | repo | <path>]"
 
 # Review: security, architecture, correctness
 
-Scope: default = this branch's diff against its base (`git merge-base HEAD origin/main`); `repo` = whole repository
-audit; a path = that folder. Rules the reviewers check: `CLAUDE.md` §4.
+Scope: default = this branch's diff against its base; `repo` = whole repository audit; a path = that folder.
+Rules the reviewers check: `CLAUDE.md` §4.
+
+**Base**: the base of this branch's PR if one exists (`gh pr view --json baseRefName`); otherwise, for a branch stacked
+on another unmerged branch, that branch (the nearest `agent/*` ancestor in `git log --decorate`); otherwise
+`origin/main`. Use `git merge-base HEAD <base>` and pass the result to every agent, so a stacked branch is not
+reviewed together with its parent.
 
 ## Steps
 
 1. **Build the brief**: scope, the diff command (`git diff <base>...HEAD`), changed files, what the change is for
    (PLAN task ids / SPEC REQs), and the gate results already known.
 2. **Launch in parallel** (one message, three Agent calls), each with that brief:
-   - `security-reviewer`: OWASP / CWE review of the scope plus `dotnet list package --vulnerable --include-transitive`
-     (and `cargo`/`pip` advisories if those dependencies changed).
+   - `security-reviewer`: OWASP / CWE review of the scope plus the Vulnerable packages gate from `CLAUDE.md` §2.
    - `architecture-reviewer`: layer and module boundaries, patterns, decisions in `.agent/DECISIONS.md`, simplicity.
    - `verifier`: runs the gates for the touched areas fresh and reports pass/fail with counts.
-   For `repo`, also consider the built-in `/security-review` command and the `code-review` skill for the diff only.
+   For a correctness pass on the diff itself, Claude Code's built-in `/code-review` command can run alongside.
 3. **Verify every finding yourself** before acting: open the cited `path:line`, confirm the failure scenario is real.
    Drop findings you cannot confirm; note them as "unconfirmed" if they are plausible and serious.
 4. **Act**:

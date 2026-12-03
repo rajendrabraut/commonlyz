@@ -55,7 +55,45 @@ $cases = @(
     @('Edit', @{ file_path = '/repo/Directory.Build.props' }, $onAgent, 'ask'),
     @('Edit', @{ file_path = '/repo/.claude/hooks/guard.ps1' }, $onAgent, 'ask'),
     @('Edit', @{ file_path = '/repo/src/Kamala.Web/wwwroot/js/tool.js' }, $onAgent, 'allow'),
-    @('Read', @{ file_path = '/repo/.env' }, $onAgent, 'allow')   # reads are handled by permissions.deny, not this hook
+    @('Read', @{ file_path = '/repo/.env' }, $onAgent, 'allow'),   # reads are handled by permissions.deny, not this hook
+
+    # Regressions found by the security review (2026-12-03).
+    @('Bash', @{ command = 'git switch main && git commit -m x' }, $onAgent, 'deny'),
+    @('PowerShell', @{ command = 'git switch main; git commit -m x' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git switch main && git merge --ff-only agent/x && git push' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git switch -c agent/new && git commit -m x && git push -u origin agent/new' }, $onMain, 'allow'),
+    @('Bash', @{ command = "cd `"$onMain`" && git commit -m x" }, $onAgent, 'deny'),
+    @('Bash', @{ command = "cd `"$onAgent`" && git commit -m x" }, $onMain, 'allow'),
+    @('Bash', @{ command = "git -C `"$onMain`" commit -m x" }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'cd does-not-exist && git commit -m x' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'git push origin agent/x HEAD:heads/main' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push origin agent/x "HEAD:main"' }, $onAgent, 'deny'),
+    @('Bash', @{ command = "git push origin 'agent/x:main'" }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push -u origin HEAD' }, $onMain, 'deny'),
+    @('Bash', @{ command = 'git push -u origin HEAD' }, $onAgent, 'allow'),
+    @('Bash', @{ command = '(cd sub && git push origin main)' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push origin agent/x -fu' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push -uf origin agent/x' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push origin "+agent/x"' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git --no-pager push --force origin agent/x' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'env GIT_TERMINAL_PROMPT=0 git push origin main' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'timeout 60 git push origin main' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git push --all origin' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'rm -rf bin /c/Users/someone/repo/src' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'git commit -n -m x' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git -c core.hooksPath=nul commit -m x' }, $onAgent, 'deny'),
+    @('Bash', @{ command = 'git commit -m "never use --no-verify here"' }, $onAgent, 'allow'),
+    @('Bash', @{ command = "git commit -F - <<'EOF'`nDo not pass --no-verify`nEOF" }, $onAgent, 'allow'),
+    @('Bash', @{ command = 'git commit -am "fix"' }, $onAgent, 'allow'),
+    @('Bash', @{ command = 'dotnet add src/App package Foo' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'cargo add serde' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'pip install requests' }, $onAgent, 'ask'),
+    @('Bash', @{ command = '.venv/bin/python -m pip install --require-hashes --no-deps -r requirements.txt' }, $onAgent, 'allow'),
+    @('Bash', @{ command = 'npm install left-pad' }, $onAgent, 'ask'),
+    @('Bash', @{ command = 'npm install' }, $onAgent, 'allow'),
+    @('Bash', @{ command = 'npm ci' }, $onAgent, 'allow'),
+    @('Bash', @{ command = 'git branch -f main abc123' }, $onAgent, 'ask'),
+    @('PowerShell', @{ command = 'pwsh ./scripts/bootstrap.ps1 install' }, $onAgent, 'ask')
 )
 
 $failed = 0

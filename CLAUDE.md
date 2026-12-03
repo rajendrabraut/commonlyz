@@ -101,9 +101,9 @@ State lives in `.agent/` (format: `.agent/README.md`). Commands live in `.claude
 | `/pilot-intake` | Asks what to build, what **not** to do, constraints and acceptance criteria | `.agent/SPEC.md` |
 | `/pilot-status` | What is remaining: plan, open questions/risks, git, PRs, CI, TODOs, environment | nothing |
 | `/pilot-plan` | Turns the spec or a request into small, verifiable tasks | `.agent/PLAN.md`, `DECISIONS.md`, `RISKS.md`, `QUESTIONS.md` |
-| `/pilot-build` | Implements the next task(s): branch, test first, code, gates, commit | code, `.agent/PROGRESS.md` |
-| `/pilot-review` | Security + architecture + correctness review of the branch (`/pilot-review repo` audits everything) | findings into `PLAN.md` / `RISKS.md` |
-| `/pilot-deliver` | Final gates, push the branch, open/update the PR, read CI | PR |
+| `/pilot-build` | Implements the next task(s): branch, test first, code, gates, commit | code, `PLAN.md`, `PROGRESS.md` |
+| `/pilot-review` | Security + architecture + correctness review of the branch (`/pilot-review repo` audits everything); fixes confirmed in-scope findings | code, `PLAN.md`, `RISKS.md`, `QUESTIONS.md`, `PROGRESS.md` |
+| `/pilot-deliver` | Final gates, push the branch, open/update the PR, read CI | PR, `PROGRESS.md` |
 | `/pilot-doctor` | Environment check and setup advice | nothing |
 | `/pilot` | Runs the loop: status → intake if needed → plan → build → review → deliver | all of the above |
 
