@@ -41,7 +41,7 @@ public static class ToolCatalog
         new("word-to-jpg", "Word to JPG", "Each page of a Word document as an image.", ToolGroup.Convert, "convert", Word, "pdf-to-image", "DOC", "word>jpeg", """{"to":"jpeg"}"""),
         new("image-to-word", "Image to Word", "Put images into a Word document, one per page.", ToolGroup.Convert, "convert", Images, "merge", "IMG", "image>docx", """{"to":"docx"}"""),
         new("doc-to-docx", "DOC to DOCX", "Upgrade DOC, ODT or RTF files to DOCX.", ToolGroup.Convert, "convert", ".doc,.odt,.rtf", "none", "DOC", "word>docx", """{"to":"docx"}"""),
-        new("convert-image", "Convert image", "JPG, PNG and WebP to each other.", ToolGroup.Convert, "convert", Images, "image-format", "IMG", "imageEditing"),
+        new("convert-image", "Convert image", "JPG, PNG and WebP to each other.", ToolGroup.Convert, "convert", Images, "image-format", "IMG", "image>png"),
 
         new("compress-image", "Compress image", "Smaller files with the best quality for the size.", ToolGroup.Image, "images/edit", Images, "compress", "KB", "imageEditing"),
         new("resize-image", "Resize image", "Set exact pixels or a percentage.", ToolGroup.Image, "images/edit", Images, "resize", "PX", "imageEditing"),

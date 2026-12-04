@@ -48,3 +48,17 @@
 ### D-013 Android app: .NET MAUI
 - Source: owner chat 2026-11-22 ("use dotnet maui ... wholly in dotnet technologies"; no Expo). Calls the same /v1 API. Rust/Python engines stay server-side (owner allowed them earlier); flagged for confirmation.
 
+
+### D-014 Project automation ("pilot") — REVIEW: yes
+- Source: owner chat 2026-12-03 ("automate my project: ask what to do / not do, plan, execute, implement, what is remaining, security, architecture").
+- Decision: rules in `CLAUDE.md` (autonomy, gates with "Run when", architecture + security rules), state in `.agent/`, eight `/pilot*` skills, three read-only reviewer agents (security, architecture, verifier), and a PreToolUse guard hook that enforces the "never" rules in code.
+- Autonomy (owner's choice): commit, push `agent/*` branches and open PRs without asking; never merge, push main or force-push.
+- Skills and agents hold no project facts: everything project-specific is in `CLAUDE.md`, so the same files work in any repo via `~/.claude/templates/pilot/install.ps1` (owner chose "repo + reusable template").
+- Alternatives: one big prompt (no enforcement, drifts); separate plugin (more moving parts for one owner).
+
+### D-015 Command names use a `pilot-` prefix — REVIEW: no
+- `/status`, `/plan`, `/review` and `/doctor` are Claude Code built-ins; prefixed names avoid shadowing them.
+
+### D-016 Kamala.Tests may reference Kamala.Web — REVIEW: no
+- Source: architecture review of T-011. `ToolCatalogTests` checks the Web catalog against the API's real `/v1/capabilities` (a Web↔Api contract test), so the test project references Kamala.Web under `extern alias web` (both hosts declare `Program`). Production layering is unchanged: Kamala.Web still references no project.
+- Consequence: Kamala.Web's `appsettings.json` is copied over the Api's in the test output folder. Harmless today (the test host's content root is `src/Kamala.Api`); tests must not read configuration from the output folder.

@@ -165,6 +165,9 @@ pwsh eng/kamala.ps1 run      # API http://localhost:5280 + website http://localh
 `-SkipLibreOffice`). Engines land in git-ignored folders: `engines/imgcore/target`, `.venv-docengine`, `models/`.
 The model URL and SHA-256 are read from `.github/workflows/kamala.yml`, so CI and local use the same pin.
 A missing engine only disables its tools (`GET /v1/capabilities` says which work, and the tool pages show it).
+Without the script (IIS, Linux, containers), point the API at the engines with the settings
+`Files:Engines:ImgcorePath`, `PythonPath`, `DocEngineDirectory`, `UpscaleModelPath` and `SofficePath`
+(environment variables `Files__Engines__ImgcorePath`, …), as `eng/kamala.ps1` does.
 
 ### Security
 Uploads are identified by their bytes, never by name or Content-Type; ZIP documents are checked for zip bombs; images
@@ -176,6 +179,6 @@ strict CSP with no inline scripts. EXIF/GPS metadata is stripped from edited ima
 
 ### Tests
 `dotnet test tests/Kamala.Tests` runs unit tests always and engine tests when `FILES_IMGCORE`, `FILES_PYTHON`,
-`FILES_DOCENGINE`, `FILES_MODEL` and `FILES_SOFFICE` point at the engines. The `Files` workflow sets them all with
+`FILES_DOCENGINE`, `FILES_MODEL` and `FILES_SOFFICE` point at the engines. The `Kamala` workflow sets them all with
 `FILES_REQUIRE_ENGINES=1`, so in CI a missing engine is a failure, not a skip. `cargo test` covers imgcore itself.
 `pwsh eng/kamala.ps1 test -RequireEngines` runs both locally the way CI does.
