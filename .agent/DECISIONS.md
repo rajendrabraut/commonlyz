@@ -1,17 +1,17 @@
 # DECISIONS
 
-### D-001 Frontend: ASP.NET Core MVC, not MAUI — REVIEW: yes
+### D-001 Frontend: ASP.NET Core MVC, not MAUI — REVIEW: confirmed by owner 2026-12-04
 - Context: owner allowed MVC or MAUI. An ilovepdf-style service is used in browsers on any device.
 - Decision: MVC website; the browser calls the API directly (CORS allowlist / same-origin under IIS).
 - Alternatives: MAUI (per-platform installs, still needs the API). Consequence: MAUI can be added later on the same API.
 
-### D-002 Engines per job — REVIEW: yes
+### D-002 Engines per job — REVIEW: confirmed by owner 2026-12-04
 - Rust `imgcore` for pixel work: pure-Rust codecs are memory-safe on untrusted uploads; SIMD resize.
 - Python `docengine` for documents: best permissive ecosystem (pypdfium2 Apache/BSD, pdfminer.six MIT, python-docx MIT, onnxruntime MIT).
 - LibreOffice (MPL-2.0) for Word input: no permissive pure-.NET DOCX renderer (DocSharp.Renderer depends on QuestPDF, commercial terms).
 - Rejected: PyMuPDF / pdf2docx (AGPL, unsafe for a hosted service), Ghostscript (AGPL), libimagequant (GPL).
 
-### D-003 Clean Architecture split — REVIEW: yes
+### D-003 Clean Architecture split — REVIEW: confirmed by owner 2026-12-04
 - Domain / Application / Infrastructure / Api / Web projects. Ports in Application, one adapter per port.
 - Conversions are `IConversionRoute` strategies (open/closed: new conversion = new class).
 
@@ -49,7 +49,7 @@
 - Source: owner chat 2026-11-22 ("use dotnet maui ... wholly in dotnet technologies"; no Expo). Calls the same /v1 API. Rust/Python engines stay server-side (owner allowed them earlier); flagged for confirmation.
 
 
-### D-014 Project automation ("pilot") — REVIEW: yes
+### D-014 Project automation ("pilot") — REVIEW: confirmed by owner 2026-12-04
 - Source: owner chat 2026-12-03 ("automate my project: ask what to do / not do, plan, execute, implement, what is remaining, security, architecture").
 - Decision: rules in `CLAUDE.md` (autonomy, gates with "Run when", architecture + security rules), state in `.agent/`, eight `/pilot*` skills, three read-only reviewer agents (security, architecture, verifier), and a PreToolUse guard hook that enforces the "never" rules in code.
 - Autonomy (owner's choice): commit, push `agent/*` branches and open PRs without asking; never merge, push main or force-push.
@@ -63,7 +63,7 @@
 - Source: architecture review of T-011. `ToolCatalogTests` checks the Web catalog against the API's real `/v1/capabilities` (a Web↔Api contract test), so the test project references Kamala.Web under `extern alias web` (both hosts declare `Program`). Production layering is unchanged: Kamala.Web still references no project.
 - Consequence: Kamala.Web's `appsettings.json` is copied over the Api's in the test output folder. Harmless today (the test host's content root is `src/Kamala.Api`); tests must not read configuration from the output folder.
 
-### D-017 Engine confinement without new dependencies — REVIEW: yes
+### D-017 Engine confinement without new dependencies — REVIEW: confirmed by owner 2026-12-04
 - Source: owner chat 2026-12-03 ("do this task here: Sandbox Kamala engines (R-002)").
 - Context: Kamala has no deployment yet (the Dockerfile and IIS scripts deploy Commonlyz only), so there is no service
   identity or container to build an isolation design around. Engines run on Windows (dev) and Linux (CI).

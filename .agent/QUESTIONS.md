@@ -7,6 +7,6 @@
 - If no answer: the commit stays local on `agent/files-converter`.
 - Owner answer: A — "yes push it to github" (chat, 2026-11-21). Push only; merging stays with the owner.
 
-### Q-002 [NON-BLOCKING] — Confirm D-001 (MVC frontend) and D-002 (Rust/Python/LibreOffice engines).      Status: OPEN
+### Q-002 [NON-BLOCKING] — Confirm D-001 (MVC frontend) and D-002 (Rust/Python/LibreOffice engines).      Status: RESOLVED
 - If no answer: keep as built.
-- Owner answer:
+- Owner answer: confirmed as built — "Confirm all" (chat, 2026-12-04), together with D-003, D-014 and D-017.
