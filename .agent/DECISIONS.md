@@ -62,3 +62,18 @@
 ### D-016 Kamala.Tests may reference Kamala.Web — REVIEW: no
 - Source: architecture review of T-011. `ToolCatalogTests` checks the Web catalog against the API's real `/v1/capabilities` (a Web↔Api contract test), so the test project references Kamala.Web under `extern alias web` (both hosts declare `Program`). Production layering is unchanged: Kamala.Web still references no project.
 - Consequence: Kamala.Web's `appsettings.json` is copied over the Api's in the test output folder. Harmless today (the test host's content root is `src/Kamala.Api`); tests must not read configuration from the output folder.
+
+### D-017 Engine confinement without new dependencies — REVIEW: yes
+- Source: owner chat 2026-12-03 ("do this task here: Sandbox Kamala engines (R-002)").
+- Context: Kamala has no deployment yet (the Dockerfile and IIS scripts deploy Commonlyz only), so there is no service
+  identity or container to build an isolation design around. Engines run on Windows (dev) and Linux (CI).
+- Decision: `ProcessRunner` confines every engine run with OS-enforced limits, no new packages or installed tools:
+  Windows: a Job Object per run (per-process memory cap, at most 16 processes, no breakaway, kill-on-close so no engine
+  outlives its run or the API, crash dialogs/dumps off, no desktop/clipboard/global-atom access).
+  Linux: kernel resource limits on the engine process (memory via RLIMIT_DATA, 2 GiB max file size, no core dumps).
+  Confinement failure fails the run (fail closed). Cap: `Files:Engines:MaxProcessMemoryMb` (default 4096).
+- Not covered (R-002 stays open, narrowed): engines still run as the API's user, so a decoder exploit can read what
+  that user can read. Closing it needs a separate identity (AppContainer / low-privilege account on Windows; a
+  non-root container or bubblewrap namespace on Linux), which depends on how Kamala will be deployed.
+- Alternatives rejected for now: CreateProcessAsUser with a restricted/low-integrity token (large P/Invoke surface,
+  LibreOffice breaks under Low IL); bubblewrap (an installed tool, plus Ubuntu 24.04 restricts user namespaces).

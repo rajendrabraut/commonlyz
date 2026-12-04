@@ -56,3 +56,10 @@ STATUS: IN_PROGRESS
 - Verification: `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors. Kamala catalog tests → 2/2 passed. `pwsh .claude/hooks/guard.tests.ps1` → 75/75. Template copy matches the repo's generic files.
 - Not run: Commonlyz tests. Docker was repaired (WSL reinstalled), but the Docker engine stopped partway through the run, so all 71 failures were container-start errors, not test results. CI covers this gate.
 - Pushed: agent/files-converter (a62b40d), agent/project-automation. PR not opened: `gh` is not logged in on this PC.
+
+## 2026-12-04 — T-015 Confine engine processes (R-002) — DONE
+- Changed: `src/Kamala.Infrastructure/Processes/EngineSandbox.cs` (new), `ProcessRunner.cs` (confine after start, fail closed, end leftover processes with the run), `EngineOptions.MaxProcessMemoryMb` (default 4096), `tests/Kamala.Tests/Unit/ProcessSandboxTests.cs` (3 tests), README Security, RISKS R-002 narrowed, D-017.
+- Verification: sandbox tests against the old runner → 2 failed (512 MB allocation succeeded; a child process outlived the run); with the change → 3/3. `pwsh eng/kamala.ps1 test -RequireEngines` → cargo 11 passed; Kamala.Tests 75 passed, 0 skipped (Word, PDF, image and upscale engines all ran inside the Job Object). `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors.
+- Not run locally: the Linux rlimit test (`Engine_cannot_write_core_dumps_or_huge_files`) returns early on Windows; the `kamala` workflow runs it on ubuntu with FILES_REQUIRE_ENGINES=1.
+- Found on the way: before this change an engine's leftover child held the output pipe open, so a run hung until its timeout; the run now ends its leftovers (Windows).
+- Decisions: D-017 (REVIEW: yes) · Risks: R-002 narrowed, still open (separate identity needs a Kamala deployment) · Next: owner review of D-017.

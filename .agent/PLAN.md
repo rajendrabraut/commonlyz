@@ -36,6 +36,7 @@ Browser ──> Kamala.Web (MVC, static UI, strict CSP)
 | T-012 | Dependency scripts: eng/doctor.ps1, eng/kamala.ps1 setup / test / run — check: `pwsh eng/kamala.ps1 test -RequireEngines` | done | a62b40d; cargo 11 passed, Kamala.Tests 72 passed 0 skipped with every engine |
 | T-013 | Project automation: CLAUDE.md, /pilot commands, reviewer agents, guard hook | done | guard.tests.ps1 39/39; template install test 16 files, no overwrite |
 | T-014 | Fix review findings on T-011..T-013 (guard bypasses, project facts in skills, stacked-branch review base, docs drift) — check: guard.tests.ps1 75/75 | done | see PROGRESS 2026-12-03 T-014 |
+| T-015 | Confine engine processes with OS limits (R-002) — check: `dotnet test tests/Kamala.Tests --filter ProcessSandbox` passes with FILES_PYTHON set | done | 3/3 (old runner: 2 fail); kamala.ps1 test -RequireEngines: cargo 11, Kamala.Tests 75 passed 0 skipped |
 
 ## Traceability
 | REQ | Tasks | Tests |
