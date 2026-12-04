@@ -172,7 +172,11 @@ Without the script (IIS, Linux, containers), point the API at the engines with t
 ### Security
 Uploads are identified by their bytes, never by name or Content-Type; ZIP documents are checked for zip bombs; images
 are limited to 50 megapixels before decoding. Engines run as separate processes with a stripped environment, a timeout
-that kills the whole process tree, and a global concurrency cap. Files live in a private per-job folder, results are
+that kills the whole process tree, and a global concurrency cap. The OS also confines each engine run: on Windows a
+Job Object caps memory per process (`Files:Engines:MaxProcessMemoryMb`, default 4096) and processes per run (16),
+blocks desktop and clipboard access, and kills anything the engine leaves running; on Linux, kernel limits cap memory
+(same setting) and file size (2 GiB) and disable core dumps. Engines still run as the API's own user, so give that
+user access only to what the API needs. Files live in a private per-job folder, results are
 reachable only through 128-bit random ids, and everything is deleted after 30 minutes. The API rate-limits per IP,
 allows only the configured CORS origins, and sends `nosniff` and a `default-src 'none'` CSP; the website runs under a
 strict CSP with no inline scripts. EXIF/GPS metadata is stripped from edited images.

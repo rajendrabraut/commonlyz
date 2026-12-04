@@ -17,12 +17,12 @@ $root = Split-Path $PSScriptRoot -Parent
 $onWindows = $IsWindows -or $env:OS -eq 'Windows_NT'
 $exe = if ($onWindows) { '.exe' } else { '' }
 
-# The .NET SDK may be installed per user (dotnet-install.ps1) without being on PATH.
-foreach ($dir in @("$HOME/.dotnet", "$env:ProgramFiles/dotnet")) {
-    if ((Test-Path "$dir/dotnet$exe") -and -not ($env:PATH -split [IO.Path]::PathSeparator -contains $dir)) {
-        $env:PATH = "$dir$([IO.Path]::PathSeparator)$env:PATH"
-    }
-}
+# The .NET SDK may be installed per user (dotnet-install.ps1) without being on PATH, and an older machine-wide dotnet
+# (e.g. SDK 8 in Program Files) may come first. Put the first install that has an SDK 10 at the front of PATH.
+$dotnetDirs = @("$HOME/.dotnet", "$env:ProgramFiles/dotnet") + @(Get-Command dotnet -All -ErrorAction SilentlyContinue | ForEach-Object { Split-Path $_.Source })
+$sdk10Dir = $dotnetDirs | Where-Object { $_ -and (Test-Path "$_/dotnet$exe") } |
+    Where-Object { (& "$_/dotnet$exe" --list-sdks 2>$null) -match '^10\.' } | Select-Object -First 1
+if ($sdk10Dir) { $env:PATH = "$sdk10Dir$([IO.Path]::PathSeparator)$env:PATH" }
 $cargoBin = Join-Path $HOME '.cargo/bin'
 if (Test-Path $cargoBin) { $env:PATH = "$cargoBin$([IO.Path]::PathSeparator)$env:PATH" }
 
@@ -52,6 +52,14 @@ $python313 = @(
     Where-Object { (& $_ --version 2>$null) -match 'Python 3\.13' } | Select-Object -First 1
 $soffice = Find-Soffice
 
+# Installed is not enough: the Docker engine must be running, and gh must be logged in to open PRs.
+$docker = Find-Command 'docker'
+$dockerUp = $docker -and ($null -ne (& docker info --format '{{.ServerVersion}}' 2>$null)) -and $LASTEXITCODE -eq 0
+$dockerFix = if ($docker) { 'start Docker Desktop (installed, engine not running)' } else { 'winget install Docker.DockerDesktop (admin, WSL2)' }
+$gh = Find-Command 'gh'
+$ghAuthed = $gh -and ($null -ne (& gh auth status 2>&1)) -and $LASTEXITCODE -eq 0
+$ghFix = if ($gh) { 'gh auth login (installed, not logged in)' } else { 'winget install GitHub.cli; then gh auth login' }
+
 # Required = needed to build and run the unit tests. Engines are required for the full Kamala suite (CI enforces it).
 $checks = @(
     [pscustomobject]@{ Name = '.NET 10 SDK';         Required = $true;  Ok = $dotnetSdks -match '(^|; )10\.';        Detail = $dotnetSdks;  For = 'build, tests, both web apps';            Fix = 'https://dot.net/v1/dotnet-install.ps1 -Channel 10.0 (or winget install Microsoft.DotNet.SDK.10)' }
@@ -62,9 +70,9 @@ $checks = @(
     [pscustomobject]@{ Name = 'docengine venv';      Required = $false; Ok = (Test-Path $venvPython);               Detail = $venvPython;  For = 'PDF tools, AI upscale';                  Fix = '.\eng\kamala.ps1 setup' }
     [pscustomobject]@{ Name = 'Upscale model';       Required = $false; Ok = (Test-Path $model);                    Detail = $model;       For = 'AI upscale (SHA-256 pinned download)';   Fix = '.\eng\kamala.ps1 setup' }
     [pscustomobject]@{ Name = 'LibreOffice';         Required = $false; Ok = [bool]$soffice;                        Detail = $soffice;     For = 'Word to PDF/JPG, DOC to DOCX';           Fix = '.\eng\kamala.ps1 setup (winget, asks for admin)' }
-    [pscustomobject]@{ Name = 'Docker';              Required = $false; Ok = [bool](Find-Command 'docker');         Detail = (Find-Command 'docker'); For = 'SQL Server container, Commonlyz DB tests, compose'; Fix = 'winget install Docker.DockerDesktop (admin, WSL2)' }
+    [pscustomobject]@{ Name = 'Docker';              Required = $false; Ok = [bool]$dockerUp;                      Detail = $docker;  For = 'SQL Server container, Commonlyz DB tests, compose'; Fix = $dockerFix }
     [pscustomobject]@{ Name = 'SQL Server LocalDB';  Required = $false; Ok = [bool](Find-Command 'sqllocaldb');     Detail = (Find-Command 'sqllocaldb'); For = 'Commonlyz without Docker (IIS default)'; Fix = 'winget install Microsoft.SQLServer.2022.Express, or set COMMONLYZ_TEST_SQL' }
-    [pscustomobject]@{ Name = 'GitHub CLI (gh)';     Required = $false; Ok = [bool](Find-Command 'gh');             Detail = (Find-Command 'gh'); For = 'agent opens PRs, reads issues and CI';   Fix = 'winget install GitHub.cli; then gh auth login' }
+    [pscustomobject]@{ Name = 'GitHub CLI (gh)';     Required = $false; Ok = [bool]$ghAuthed;                      Detail = $gh;      For = 'agent opens PRs, reads issues and CI';   Fix = $ghFix }
     [pscustomobject]@{ Name = '.env';                Required = $false; Ok = (Test-Path (Join-Path $root '.env'));  Detail = '';           For = 'docker compose passwords';               Fix = 'copy .env.example .env and set the passwords' }
 )
 

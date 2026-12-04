@@ -30,6 +30,9 @@ public sealed class EngineOptions
 
     /// <summary>LibreOffice processes running at once (each uses a lot of memory).</summary>
     public int MaxConcurrentOffice { get; set; } = 2;
+
+    /// <summary>Memory one engine process may use, enforced by the OS (a Windows Job Object; RLIMIT_DATA on Linux).</summary>
+    public int MaxProcessMemoryMb { get; set; } = 4096;
 }
 
 /// <summary>Where job files are kept and for how long. Bound from "Files:Storage".</summary>
