@@ -63,3 +63,8 @@ STATUS: IN_PROGRESS
 - Not run locally: the Linux rlimit test (`Engine_cannot_write_core_dumps_or_huge_files`) returns early on Windows; the `kamala` workflow runs it on ubuntu with FILES_REQUIRE_ENGINES=1.
 - Found on the way: before this change an engine's leftover child held the output pipe open, so a run hung until its timeout; the run now ends its leftovers (Windows).
 - Decisions: D-017 (REVIEW: yes) · Risks: R-002 narrowed, still open (separate identity needs a Kamala deployment) · Next: owner review of D-017.
+
+## 2026-12-04 — T-016 Doctor reports the real environment — DONE
+- Found by a /pilot-status sweep: `eng/doctor.ps1` said the .NET 10 SDK was MISSING (exit 1) although every build used it. It prepended `~/.dotnet` and then `Program Files/dotnet` (SDK 8 only), so the older one won. It also called Docker "ok" with the engine stopped (the cause of the failed DB-test run on 2026-12-03) and `gh` "ok" while logged out (why PRs had to be opened by hand).
+- Changed: doctor picks the first dotnet that has an SDK 10; Docker is ok only when `docker info` answers; gh only when `gh auth status` passes; each fix line matches the state (start Docker Desktop / gh auth login, not reinstall). `eng/kamala.ps1` always puts `~/.dotnet` first (same SDK 8 shadowing when it was already on PATH but later).
+- Verification: with PATH = Program Files dotnet (8.0.428) before ~/.dotnet: `dotnet --version` → 8.0.428; kamala.ps1's logic → 10.0.404; doctor → ".NET 10 SDK ok 10.0.404". Doctor on this PC: 8 ok; Docker (engine stopped), gh (logged out), LocalDB, .env missing, all optional; exit 0.

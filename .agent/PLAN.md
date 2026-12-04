@@ -37,6 +37,7 @@ Browser ──> Kamala.Web (MVC, static UI, strict CSP)
 | T-013 | Project automation: CLAUDE.md, /pilot commands, reviewer agents, guard hook | done | guard.tests.ps1 39/39; template install test 16 files, no overwrite |
 | T-014 | Fix review findings on T-011..T-013 (guard bypasses, project facts in skills, stacked-branch review base, docs drift) — check: guard.tests.ps1 75/75 | done | see PROGRESS 2026-12-03 T-014 |
 | T-015 | Confine engine processes with OS limits (R-002) — check: `dotnet test tests/Kamala.Tests --filter ProcessSandbox` passes with FILES_PYTHON set | done | 3/3 (old runner: 2 fail); kamala.ps1 test -RequireEngines: cargo 11, Kamala.Tests 75 passed 0 skipped |
+| T-016 | Doctor reports real state (SDK 10 behind an older dotnet, Docker engine running, gh logged in); kamala.ps1 puts per-user .NET first — check: `pwsh eng/doctor.ps1` with SDK 8 first on PATH reports .NET 10 ok | done | doctor: .NET ok (10.0.404), Docker and gh flagged with the right fix; kamala.ps1 logic resolves 10.0.404 |
 
 ## Traceability
 | REQ | Tasks | Tests |
