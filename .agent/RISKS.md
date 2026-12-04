@@ -4,9 +4,14 @@
 - LibreOffice was missing on the dev PC. `pwsh eng/kamala.ps1 setup` now installs it; `kamala.ps1 test -RequireEngines`
   ran the Word tests locally (72 passed, 0 skipped), and the `kamala.yml` workflow enforces them in CI.
 
-### R-002 [MEDIUM] Engines run with the API's OS identity — OPEN
-- No OS-level sandbox (seccomp/AppContainer) yet. Mitigated by memory-safe Rust decoding, size/pixel/page limits,
-  timeouts and a stripped environment. Follow-up: run engines in a container or a low-privilege account.
+### R-002 [MEDIUM→LOW] Engines run with the API's OS identity — OPEN (narrowed by T-015)
+- Done (T-015, D-017): each engine run is confined by the OS. Windows Job Object: per-process memory cap, 16 processes
+  max, no breakaway, no desktop/clipboard/atoms, crash dialogs off, everything killed when the run ends. Linux
+  rlimits: memory, 2 GiB file size, no core dumps. Plus memory-safe Rust decoding, size/pixel/page limits, timeouts and
+  a stripped environment.
+- Still open: an engine exploit can read and write what the API's user can. Follow-up, once Kamala has a deployment
+  (there is none yet): run engines as a separate low-privilege identity (AppContainer or a dedicated account on
+  Windows; a non-root container or bubblewrap namespace on Linux) with access only to the job folder.
 
 ### R-003 [LOW] In-memory job index — OPEN (accepted)
 - Results are lost on restart and not shared across instances. Single instance only (documented behaviour).

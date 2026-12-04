@@ -47,8 +47,10 @@ function Invoke-Native([string]$file, [string[]]$arguments) {
     if ($LASTEXITCODE -ne 0) { throw "'$file $($arguments -join ' ')' failed with exit code $LASTEXITCODE" }
 }
 
-# Per-user installs that may not be on PATH in this shell yet.
-Add-ToPath (Join-Path $HOME '.dotnet')
+# Per-user installs that may not be on PATH in this shell yet. The per-user .NET goes first even if PATH has it:
+# an older machine-wide dotnet (e.g. SDK 8 in Program Files) listed earlier would otherwise win.
+$userDotnet = Join-Path $HOME '.dotnet'
+if (Test-Path $userDotnet) { $env:PATH = "$userDotnet$sep$env:PATH" }
 Add-ToPath (Join-Path $HOME '.cargo/bin')
 
 function Find-Soffice {

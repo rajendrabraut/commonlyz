@@ -11,8 +11,9 @@ public sealed record ProcessResult(int ExitCode, string StdOut, string StdErr);
 
 /// <summary>
 /// Runs engine processes safely: arguments are passed as a list (never through a shell), the environment is
-/// stripped to the minimum (no connection strings or secrets reach engines), output is size-capped, a timeout
-/// kills the whole process tree, and a global gate caps how many engines run at once.
+/// stripped to the minimum (no connection strings or secrets reach engines), the OS caps memory and processes
+/// (<see cref="EngineSandbox"/>), output is size-capped, a timeout kills the whole process tree, and a global gate caps
+/// how many engines run at once.
 /// </summary>
 public sealed class ProcessRunner(IOptions<EngineOptions> options, ILogger<ProcessRunner> logger) : IDisposable
 {
@@ -75,6 +76,8 @@ public sealed class ProcessRunner(IOptions<EngineOptions> options, ILogger<Proce
             throw new ProcessingFailedException($"Could not start the {engine} engine.", ex);
         }
 
+        using var sandbox = ConfineOrKill(process, engine);
+
         var stdout = ReadCappedAsync(process.StandardOutput);
         var stderr = ReadCappedAsync(process.StandardError);
         if (stdin is not null)
@@ -90,12 +93,15 @@ public sealed class ProcessRunner(IOptions<EngineOptions> options, ILogger<Proce
         catch (OperationCanceledException)
         {
             Kill(process);
+            sandbox.EndRun();
             if (ct.IsCancellationRequested)
                 throw;
             logger.LogWarning("{Engine} timed out after {Timeout}", engine, timeout);
             throw new InvalidInputException($"Processing took longer than {timeout.TotalSeconds:0} seconds and was stopped. Try a smaller file.");
         }
 
+        // Children the engine left behind would hold the output pipes open; end them with the run.
+        sandbox.EndRun();
         var result = new ProcessResult(process.ExitCode, await stdout, await stderr);
         logger.LogInformation("{Engine} exited {ExitCode} in {Elapsed} ms", engine, result.ExitCode, (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return result;
@@ -131,6 +137,20 @@ public sealed class ProcessRunner(IOptions<EngineOptions> options, ILogger<Proce
     }
 
     public void Dispose() => _gate.Dispose();
+
+    private EngineSandbox ConfineOrKill(Process process, string engine)
+    {
+        try
+        {
+            return EngineSandbox.Confine(process, (long)options.Value.MaxProcessMemoryMb * 1024 * 1024);
+        }
+        catch (ProcessingFailedException ex)
+        {
+            Kill(process);
+            logger.LogError(ex.InnerException, "{Engine} could not be confined; run stopped", engine);
+            throw;
+        }
+    }
 
     private static async Task<string> ReadCappedAsync(StreamReader reader)
     {
