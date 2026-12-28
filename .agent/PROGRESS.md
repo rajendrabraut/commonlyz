@@ -94,3 +94,8 @@ STATUS: IN_PROGRESS
 - Verification: `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors, no exceptions. `dotnet list package --vulnerable
   --include-transitive` → none in 27 projects. Unit 67/67, engine 10/10, pages on SQLite 64/65 (same SQLite-only gap).
 - Not run locally: SQL Server tests and Kamala tests; CI runs both on the pull request.
+
+## 2026-12-28 — Pull request #7 opened; owner's new working rules (D-019)
+- https://github.com/rajendrabraut/commonlyz/pull/7 — on commit 67fb0e8 all four checks passed: build-test (SQL Server tests), iis, kamala, image.
+- Changed: `CLAUDE.md` §3, new `AGENTS.md`, D-019 and the pilot skills: routine GitHub work and green merges without asking, outside code vetted first.
+- Not done: merging. The deny rule and the guard hook still block it, and only the owner lifts those.
