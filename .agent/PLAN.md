@@ -61,4 +61,4 @@ a page each, fork repos that must be changed, and give Mac-only apps a Windows v
 | T-021 | AppHub: one page per repo, launch link never shown for "do not use" — check: AppHubTests, PlatformTests | done, CI pending | 15 pages open in Edge; no link for the 3 "do not use" apps |
 | T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | blocked | base chosen: Composa; fixes listed in R-012. Q-004, needs GitHub sign-in |
 | T-023 | Forks of the repos that need changes | blocked | Q-004 |
-| T-024 | Raise the Microsoft 10.0.13 packages to 10.0.16 (CVE-2026-133289, CVE-2026-136581) — check: build without NU1902/NU1903 | blocked | Q-003 |
+| T-024 | Raise the Microsoft 10.0.13 packages to 10.0.16 (CVE-2026-133289, CVE-2026-136581) — check: build without NU1902/NU1903 | done | full build 0 warnings; 0 vulnerable packages in 27 projects |

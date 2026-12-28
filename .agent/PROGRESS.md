@@ -88,3 +88,9 @@ STATUS: IN_PROGRESS
 - Build: 0 errors, but RED as the gate defines it: NU1902/NU1903 (R-009) were let through on the command line only.
 - Not run: tests on SQL Server (R-013), Kamala tests (not touched), Docker image build, a second review of the fixes.
 - Next: Q-003 (package update), Q-004 (GitHub sign-in), then the PR.
+
+## 2026-12-28 — T-024 Microsoft packages to 10.0.16 (R-009) — DONE
+- Changed: `Directory.Packages.props` (12 packages) and `.config/dotnet-tools.json` (dotnet-ef), 10.0.13 → 10.0.16. Owner approved in chat (Q-003).
+- Verification: `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors, no exceptions. `dotnet list package --vulnerable
+  --include-transitive` → none in 27 projects. Unit 67/67, engine 10/10, pages on SQLite 64/65 (same SQLite-only gap).
+- Not run locally: SQL Server tests and Kamala tests; CI runs both on the pull request.

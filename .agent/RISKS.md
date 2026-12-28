@@ -32,11 +32,11 @@
 ### R-008 [LOW] Word tool pages don't check /v1/capabilities — RESOLVED 2026-12-03 (T-011)
 - Without LibreOffice on the server, Word tools only fail after upload. Fix: tool.js reads capabilities and disables Run with a notice.
 
-### R-009 [HIGH] Known vulnerabilities in ASP.NET Core Identity 10.0.13 — OPEN
+### R-009 [HIGH] Known vulnerabilities in ASP.NET Core Identity 10.0.13 — RESOLVED in code 2026-12-28 (T-024); servers still need .NET 10.0.16
 - CVE-2026-133289 (GHSA-fq9x-gv3c-8fxr, high 7.5): crafted text makes sign-in use excessive CPU, no account needed.
   CVE-2026-136581 (GHSA-47j5-f64q-w7xc, moderate 6.5): denial of service in passkeys by a signed-in user.
 - Both published 2026-12-10 and fixed in 10.0.16. The shared runtime is affected too, so every server also needs .NET 10.0.16.
-  Warnings are errors, so `dotnet build` fails on `main` and on every branch until the packages are raised. Waiting on Q-003.
+  `eng/iis/setup-iis.ps1` only installs the Hosting Bundle when it is missing, so update the bundle by hand on an existing server.
 
 ### R-010 [MEDIUM] AppHub verdicts age — OPEN (accepted)
 - Each verdict covers one commit, read on 2026-12-23, by reading only. A newer version can be better or worse. Each page shows the commit and date.
