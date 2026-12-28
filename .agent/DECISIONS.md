@@ -92,4 +92,4 @@
 - Source: owner chat 2026-12-28 ("small task like pull, push, merge and other github thing you handle yourself, you just tell me";
   "first check if that github link contains any security risk ... try to resolve them and notify, then to proceed or not").
 - Decision: `CLAUDE.md` §3 and `AGENTS.md`. Merges only through a pull request with green checks; direct pushes to `main` and force-pushes stay forbidden.
-- Open: the deny rule in `.claude/settings.json` and the check in `guard.ps1` still block merging. An agent does not loosen its own guard, so the owner removes them.
+- The owner changed the merge rule in `.claude/settings.json` and `guard.ps1` from "deny" to "ask" on 2026-12-29. An agent does not loosen its own guard.

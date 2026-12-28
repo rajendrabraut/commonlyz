@@ -37,13 +37,13 @@
       "PowerShell(pwsh eng/doctor.ps1:*)",
       "PowerShell(pwsh eng/kamala.ps1 test:*)"
     ],
-    "deny": [
+    "ask": ["Bash(gh pr merge:*)"], "deny": [
       "Read(./.env)",
       "Read(./.env.*.local)",
       "Read(./**/*.pfx)",
       "Read(./**/*.pem)",
       "Read(./**/appsettings.*.local.json)",
-      "Bash(gh pr merge:*)",
+      
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ]

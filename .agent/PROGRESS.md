@@ -99,3 +99,16 @@ STATUS: IN_PROGRESS
 - https://github.com/rajendrabraut/commonlyz/pull/7 — on commit 67fb0e8 all four checks passed: build-test (SQL Server tests), iis, kamala, image.
 - Changed: `CLAUDE.md` §3, new `AGENTS.md`, D-019 and the pilot skills: routine GitHub work and green merges without asking, outside code vetted first.
 - Not done: merging. The deny rule and the guard hook still block it, and only the owner lifts those.
+
+## 2026-12-28 — T-022 Composa security fixes in the owner's fork — PR OPEN, release not started
+- https://github.com/rajendrabraut/Composa/pull/1 (branch `agent/security-fixes`): R-012 items 1-6. The crafted-file and network-path tests failed on
+  the old code first (one ended the test process with a stack overflow).
+- Verification on Windows: core tests → 399/399; app tests → 281/282, the one failure (a 20 s wait for a model on a PC short of memory) passed 3/3 when repeated; `composa.exe` opened a picture and closed with exit code 0;
+  vulnerability scan of 4 projects → none.
+- Changed here: AppHub's Composa page names the fixed copy; Q-004 answered.
+- Not run: the Linux ImageMagick command-line path (ImageMagick is not installed here); the fork's CI (GitHub leaves Actions off in new forks).
+- Next: own name, icons and app id for the fork, then a signed or clearly unsigned first release (owner decides).
+
+## 2026-12-29 — Merged
+- Commonlyz pull request 7 (merge commit f0b1fd4) and Composa pull request 1, both with the owner's go-ahead.
+- The owner set merging to "ask"; `guard.tests.ps1` and `CLAUDE.md` now say the same.
