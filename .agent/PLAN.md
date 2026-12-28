@@ -59,6 +59,6 @@ a page each, fork repos that must be changed, and give Mac-only apps a Windows v
 | T-019 | UploadCheck module (from YT-Channel-Saver) — check: UploadCheckTests | done, CI pending | page tests on SQLite; full flow in Edge 2026-12-28 |
 | T-020 | MarketDesk module (from OpenTick, fixed) — check: engine tests, MarketDeskTests, browser | done, CI pending | engine tests 10/10 (5 of them failed before the review fixes); orders, limits and layout checked in Edge 2026-12-28 |
 | T-021 | AppHub: one page per repo, launch link never shown for "do not use" — check: AppHubTests, PlatformTests | done, CI pending | 15 pages open in Edge; no link for the 3 "do not use" apps |
-| T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | blocked | base chosen: Composa; fixes listed in R-012. Q-004, needs GitHub sign-in |
-| T-023 | Forks of the repos that need changes | blocked | Q-004 |
+| T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | in progress | fork https://github.com/rajendrabraut/Composa, branch `agent/security-fixes`: R-012 items 1-6 fixed with tests. Left: own name, icons and app id, signing, licence confirmation, first release |
+| T-023 | Forks of the repos that need changes | todo | Composa done; fork the others only when they will really be changed |
 | T-024 | Raise the Microsoft 10.0.13 packages to 10.0.16 (CVE-2026-133289, CVE-2026-136581) — check: build without NU1902/NU1903 | done | full build 0 warnings; 0 vulnerable packages in 27 projects |

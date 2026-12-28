@@ -17,7 +17,7 @@
 - If no answer: local checks run with those two warnings (NU1902, NU1903) not counted as an error, and are reported that way.
 - Owner answer: "Yes, raise them" (chat, 2026-12-28).
 
-### Q-004 [BLOCKING for T-022, T-023] — GitHub sign-in for forks, pull requests and releases      Status: OPEN
+### Q-004 [BLOCKING for T-022, T-023] — GitHub sign-in for forks, pull requests and releases      Status: ANSWERED 2026-12-28 (owner signed in)
 - Context: `gh` is signed out. Forks appear publicly on the owner's account.
 - Recommendation: sign in, then fork only the repos that will really be changed.
 - If no answer: nothing is forked or published.

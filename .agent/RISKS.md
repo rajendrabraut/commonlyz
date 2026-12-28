@@ -44,7 +44,10 @@
 ### R-011 [LOW] MarketDesk engine tests are not in CI — OPEN
 - `node --test tests/MarketDesk/engine.test.mjs` runs locally. Adding it to `ci.yml` is an "ask first" change.
 
-### R-012 [HIGH] Composa must be fixed before it is shipped as the Windows version — OPEN (T-022)
+### R-012 [MEDIUM, was HIGH] Composa must be fixed before it is shipped as the Windows version — PARTLY FIXED (T-022)
+- 2026-12-28: items 1-6 below are fixed in the owner's fork (`agent/security-fixes`), each with a test that failed first. System.Text.Json is not
+  pulled in at all; the vulnerability scan of its 4 projects is clean. Still open: updates are not signed (they now come from the fork's own releases),
+  the LOW `release.yml` item (workflow edits are "ask first"), the Lolly permission in writing, and the fork's own name, icons and app id.
 - Read at dvdstelt/Composa 86529d3 (MIT, .NET 10 + Avalonia); nothing was run. Fix in the owner's fork, in this order:
   1. HIGH `Composa.Core/IO/ProjectFile.cs:161-166`: mask and image share a cache key, so a crafted project can corrupt memory.
   2. HIGH `IO/ImageFiles.cs:22-27`, `BundledImageMagick.cs:51`: the ImageMagick fallback skips the pixel limit and any format limit.

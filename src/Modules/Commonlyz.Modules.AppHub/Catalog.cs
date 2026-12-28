@@ -142,8 +142,8 @@ public static class Catalog
              "High: file types it does not know go to ImageMagick without limits on size or format.",
              "Medium: crafted Photoshop, GIMP and project files can use up all memory or crash it.",
              "Medium: updates are not signed, and it starts helper programs by name only."],
-            ["Do not open project or image files from people you do not know in it.",
-             "Leave its AI control feature off.",
+            ["A copy with the high and medium problems in opening files fixed is in your own GitHub (rajendrabraut/Composa, branch agent/security-fixes). It is not released yet.",
+             "In the original, do not open project or image files from people you do not know, and leave its AI control feature off.",
              "Get written permission for the files used by permission before sharing a changed copy."]),
 
         new("hex", "Hex", "Desktop app", "Windows, macOS, Linux", "MIT", "707a636", "https://github.com/anomalyco/hex",
