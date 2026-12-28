@@ -41,7 +41,7 @@ Warnings are errors (`Directory.Build.props`). Baseline is 0 warnings. A gate yo
 - Routine GitHub work: pull, fetch, sync, fork, push your own `agent/*` branches, open and update pull requests, read
   and re-run CI. Do it, then say in one line what was done; do not ask first.
 - Merge your own pull request once every check is green, it has no conflicts and no open high or medium security
-  finding. Then report the link. (Needs the owner to lift the two merge blocks named under **Never**.)
+  finding. Then report the link. (Start the merge; the app asks the owner to allow each one.)
 - Search the web, read GitHub repos and read other people's code. Do not ask "shall I look at this?"; look.
 - Write and update `.agent/*` state files.
 
@@ -65,8 +65,7 @@ Warnings are errors (`Directory.Build.props`). Baseline is 0 warnings. A gate yo
 **Never** (a hook in `.claude/hooks/guard.ps1` blocks most of these)
 - Push directly to `main` (changes reach it through a pull request), force-push, rewrite published history, or use
   `--no-verify`.
-- Work around a blocked command. `.claude/settings.json` and `guard.ps1` still block merging; only the owner lifts that.
-  Until then, report the pull request as ready and leave the merge to the owner.
+- Work around a blocked command, or loosen the permissions in `.claude/settings.json` or `guard.ps1`; only the owner does that.
 - Commit secrets, `.env`, model files, build output, or anything `.gitignore` lists.
 - Weaken a test, skip or delete a failing test to get green, or lower analyzer/warning levels.
 - Add AGPL/GPL/commercial-license dependencies (rejected before: PyMuPDF, pdf2docx, Ghostscript, libimagequant, QuestPDF).

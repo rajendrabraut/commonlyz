@@ -108,3 +108,7 @@ STATUS: IN_PROGRESS
 - Changed here: AppHub's Composa page names the fixed copy; Q-004 answered.
 - Not run: the Linux ImageMagick command-line path (ImageMagick is not installed here); the fork's CI (GitHub leaves Actions off in new forks).
 - Next: own name, icons and app id for the fork, then a signed or clearly unsigned first release (owner decides).
+
+## 2026-12-29 — Merged
+- Commonlyz pull request 7 (merge commit f0b1fd4) and Composa pull request 1, both with the owner's go-ahead.
+- The owner set merging to "ask"; `guard.tests.ps1` and `CLAUDE.md` now say the same.

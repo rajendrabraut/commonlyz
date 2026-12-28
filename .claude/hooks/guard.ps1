@@ -192,7 +192,7 @@ foreach ($seg in $segments) {
     }
 
     if ($exe -eq 'gh') {
-        if ($sub -eq 'pr' -and $rest.Count -and $rest[0] -eq 'merge') { Write-Decision 'deny' 'the agent never merges PRs; the owner does' }
+        if ($sub -eq 'pr' -and $rest.Count -and $rest[0] -eq 'merge') { Write-Decision 'ask' 'merging a pull request needs the owner to allow it' }
         if ($sub -eq 'api' -and ($seg -match '/merge\b' -or $seg -match '(?i)(-X|--method)\s*(PUT|DELETE|PATCH)')) { Write-Decision 'ask' 'gh api call that changes repository state' }
         if ($sub -eq 'repo' -and $rest.Count -and $rest[0] -in @('delete', 'archive', 'edit')) { Write-Decision 'deny' 'repository settings belong to the owner' }
         if ($sub -in @('secret', 'variable')) { Write-Decision 'ask' 'changes GitHub secrets or variables' }
