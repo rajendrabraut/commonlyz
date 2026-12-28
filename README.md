@@ -1,8 +1,8 @@
 # Commonlyz
 
-One self-hosted .NET 10 platform that replaces 15 everyday SaaS tools — one build, one database, one sign-in, one admin dashboard.
+One self-hosted .NET 10 platform that replaces 18 everyday SaaS tools — one build, one database, one sign-in, one admin dashboard.
 
-Frontend **and** backend are .NET only: **Blazor Web App** (interactive server rendering, no JavaScript framework) on **ASP.NET Core 10**, **EF Core 10** and **SQL Server 2022**.
+Frontend **and** backend are .NET, apart from MarketDesk's plain-JavaScript chart page: **Blazor Web App** (interactive server rendering, no JavaScript framework) on **ASP.NET Core 10**, **EF Core 10** and **SQL Server 2022**.
 
 | Group | App | Instead of | Admin page | Public page |
 |---|---|---|---|---|
@@ -12,15 +12,18 @@ Frontend **and** backend are .NET only: **Blazor Web App** (interactive server r
 | | **Journal** — private Markdown journal | Day One | `/journal` | — |
 | | **SplitShare** — shared expenses | Splitwise | `/splitshare` | — |
 | | **Budget** — envelope budgeting | YNAB | `/budget` | — |
+| | **MarketDesk** — charts and paper trading on simulated prices | TradingView paper trading | `/marketdesk` | — |
 | Workflows | **TimeTrack** — timers, weekly view, CSV | Toggl Track | `/timetrack` | — |
 | | **FormFlow** — one-question-at-a-time forms | Typeform | `/formflow` | `/f/{slug}` |
 | | **SlotBook** — booking pages | Calendly | `/slotbook` | `/book/{slug}` |
 | | **StockRoom** — inventory ledger | Sortly | `/stockroom` | — |
 | | **ClientCollect** — client request portal | Content Snare | `/clientcollect` | `/portal/{token}` |
+| | **UploadCheck** — checks before a video goes live | a paper checklist | `/uploadcheck` | — |
 | Team | **TaskBoard** — kanban with drag & drop | Trello | `/taskboard` | — |
 | | **Wiki** — nested pages with history | Notion | `/wiki` | — |
 | | **Chat** — channels, threads, real time | Slack | `/chat` | — |
 | | **StatusBoard** — status page & incidents | Statuspage | `/statusboard` | `/status`, `/status.json` |
+| | **AppHub** — outside apps with their safety verdicts | a folder of bookmarks | `/apps` | — |
 
 ## Run it
 
@@ -53,7 +56,8 @@ and uploads the published package as the `commonlyz-iis` artifact.
 
 ### Tests
 ```bash
-dotnet test     # 130 tests; integration tests start SQL Server via Testcontainers (Docker required)
+dotnet test     # 153 tests; integration tests start SQL Server via Testcontainers (Docker required)
+node --test tests/MarketDesk/engine.test.mjs     # MarketDesk's browser engine (Node 22+)
 ```
 
 To reuse an already-running SQL Server instead of starting a container, set `COMMONLYZ_TEST_SQL` to a
@@ -97,6 +101,8 @@ eng/                     new-module.sh, register-module.py, add-migration.sh, de
 | Budget | Σ category available + Ready to assign = Σ account balances; transfers don't touch the budget |
 | FormFlow | Publishing snapshots an immutable version; answers validated server-side; honeypot |
 | ClientCollect | Magic-link tokens stored hashed; uploads served as attachments only; reminders stop when everything is accepted |
+| UploadCheck | A video can only be published when every check is ticked; ticks and publishing lock the same row, so a check can't be undone mid-publish |
+| MarketDesk | Simulated prices only: its page's Content-Security-Policy blocks every outside connection; every fill pays the spread |
 | Wiki | Optimistic concurrency (stale saves rejected); no page can be moved under its own descendant; full revision history |
 | Chat | Private channels enforced in one query used by channel list, messages, threads and search |
 | LinkHub / StatusBoard | Unpublished profiles and draft links never public; resolving an incident restores components only if no other incident affects them |
@@ -112,6 +118,7 @@ eng/                     new-module.sh, register-module.py, add-migration.sh, de
 | `Email:Username`, `Email:Password` | SMTP login (omit for servers that don't require auth) |
 | `Email:FromAddress`, `Email:FromName` | Sender shown to recipients |
 | `Email:DispatcherEnabled` | Run the delivery worker in this instance (default `true`; turn off on web-only nodes) |
+| `AppHub:Urls:<slug>` | Address of your own copy of a reviewed app, shown as its Open button (the slug is the last part of its `/apps/…` page). Must be http(s). Apps marked "do not use" never get a button |
 | `Email:MaxAttempts`, `Email:PollInterval`, `Email:BatchSize` | Retry and polling tuning (defaults 8, 10 s, 20) |
 
 Environment variables use `__`, e.g. `ConnectionStrings__Default`, `Admin__Password`.

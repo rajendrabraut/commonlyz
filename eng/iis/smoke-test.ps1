@@ -49,7 +49,8 @@ function Check([string] $Name, $Actual, $Expected) {
 }
 
 $modules = '/shortlink', '/linkhub', '/pixelsqueeze', '/journal', '/splitshare', '/budget', '/timetrack', '/formflow',
-           '/slotbook', '/stockroom', '/clientcollect', '/taskboard', '/wiki', '/chat', '/statusboard'
+           '/slotbook', '/stockroom', '/clientcollect', '/taskboard', '/wiki', '/chat', '/statusboard',
+           '/marketdesk', '/uploadcheck', '/apps'
 
 Write-Host '== Anonymous'
 $anonymous = New-Client ([System.Net.CookieContainer]::new())

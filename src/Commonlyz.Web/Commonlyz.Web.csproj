@@ -15,6 +15,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Commonlyz.Core\Commonlyz.Core.csproj" />
+    <ProjectReference Include="..\Modules\Commonlyz.Modules.AppHub\Commonlyz.Modules.AppHub.csproj" />
+    <ProjectReference Include="..\Modules\Commonlyz.Modules.MarketDesk\Commonlyz.Modules.MarketDesk.csproj" />
+    <ProjectReference Include="..\Modules\Commonlyz.Modules.UploadCheck\Commonlyz.Modules.UploadCheck.csproj" />
     <ProjectReference Include="..\Modules\Commonlyz.Modules.BudgetPlan\Commonlyz.Modules.BudgetPlan.csproj" />
     <ProjectReference Include="..\Modules\Commonlyz.Modules.StatusBoard\Commonlyz.Modules.StatusBoard.csproj" />
     <ProjectReference Include="..\Modules\Commonlyz.Modules.TeamChat\Commonlyz.Modules.TeamChat.csproj" />
@@ -30,6 +33,11 @@
     <ProjectReference Include="..\Modules\Commonlyz.Modules.LinkHub\Commonlyz.Modules.LinkHub.csproj" />
     <ProjectReference Include="..\Modules\Commonlyz.Modules.TimeTrack\Commonlyz.Modules.TimeTrack.csproj" />
     <ProjectReference Include="..\Modules\Commonlyz.Modules.ShortLink\Commonlyz.Modules.ShortLink.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The adapted MIT code needs its notices wherever the app is shipped. -->
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

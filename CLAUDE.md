@@ -10,7 +10,7 @@ Two products in one .NET 10 solution (`Commonlyz.slnx`):
 
 | Product | What | Where |
 |---|---|---|
-| **Commonlyz** | 15 self-hosted apps (ShortLink, TimeTrack, Wiki, Chat, …) in one Blazor Server host, one SQL Server DB, one sign-in | `src/Commonlyz.Core`, `src/Commonlyz.Web`, `src/Modules/Commonlyz.Modules.<App>`, `tests/Commonlyz.Tests` |
+| **Commonlyz** | 18 self-hosted apps (ShortLink, TimeTrack, Wiki, Chat, …) in one Blazor Server host, one SQL Server DB, one sign-in | `src/Commonlyz.Core`, `src/Commonlyz.Web`, `src/Modules/Commonlyz.Modules.<App>`, `tests/Commonlyz.Tests` |
 | **Kamala** | File converter and image toolkit (iLovePDF-style): API + MVC site + engines | `src/Kamala.{Domain,Application,Infrastructure,Api,Web}`, `engines/imgcore` (Rust), `engines/docengine` (Python), `tests/Kamala.Tests` |
 
 Ops: `eng/` (module scaffolding, IIS, `doctor.ps1`, `kamala.ps1`), `.github/workflows/` (`ci.yml`, `iis.yml`, `kamala.yml`).
@@ -38,7 +38,11 @@ Warnings are errors (`Directory.Build.props`). Baseline is 0 warnings. A gate yo
 **Do without asking**
 - Read anything in the repo; run any gate; start/stop local dev servers.
 - Create branches named `agent/<short-slug>` from the right base; commit there after the gates you touched pass.
-- Push your own `agent/*` branches and open pull requests (never draft-merge, never auto-merge).
+- Routine GitHub work: pull, fetch, sync, fork, push your own `agent/*` branches, open and update pull requests, read
+  and re-run CI. Do it, then say in one line what was done; do not ask first.
+- Merge your own pull request once every check is green, it has no conflicts and no open high or medium security
+  finding. Then report the link. (Needs the owner to lift the two merge blocks named under **Never**.)
+- Search the web, read GitHub repos and read other people's code. Do not ask "shall I look at this?"; look.
 - Write and update `.agent/*` state files.
 
 **Ask first (one clear question, with your recommendation)**
@@ -48,9 +52,21 @@ Warnings are errors (`Directory.Build.props`). Baseline is 0 warnings. A gate yo
   (dropping or renaming columns/tables).
 - Anything that touches secrets, `.env`, connection strings, or production config.
 - Changing a decision already recorded in `.agent/DECISIONS.md`.
+- Going on with outside code in which the check below found a risk.
+
+**Outside code: check it before using it** (any GitHub link, package, script or download)
+1. Read it without running it: no install scripts, builds, hooks or executables until step 2 is done.
+2. Look for anything that could harm this PC or the project, directly or indirectly: malware, install hooks, hidden
+   downloads, telemetry, secrets access, known vulnerabilities, unsafe file or network handling, licence limits.
+3. Nothing found: go on, and say what was checked.
+4. Something found: fix it first where possible (in the owner's fork or our copy, with a test). Then tell the owner what
+   was found, what is fixed and what is left, and ask one question: proceed or not.
 
 **Never** (a hook in `.claude/hooks/guard.ps1` blocks most of these)
-- Merge a PR, push to `main`, force-push, rewrite published history, or use `--no-verify`.
+- Push directly to `main` (changes reach it through a pull request), force-push, rewrite published history, or use
+  `--no-verify`.
+- Work around a blocked command. `.claude/settings.json` and `guard.ps1` still block merging; only the owner lifts that.
+  Until then, report the pull request as ready and leave the merge to the owner.
 - Commit secrets, `.env`, model files, build output, or anything `.gitignore` lists.
 - Weaken a test, skip or delete a failing test to get green, or lower analyzer/warning levels.
 - Add AGPL/GPL/commercial-license dependencies (rejected before: PyMuPDF, pdf2docx, Ghostscript, libimagequant, QuestPDF).

@@ -56,10 +56,23 @@ jobs:
           curl -fsSL "$MODEL_URL" -o models/realesr-general-x4v3.onnx
           echo "$MODEL_SHA256  models/realesr-general-x4v3.onnx" | sha256sum -c -
 
+      # Normally under a minute, but it once hung until the job limit. Downloads are cut off and retried; only the
+      # install itself is never killed halfway (the step limit is its backstop).
       - name: Install LibreOffice
+        timeout-minutes: 10
+        env:
+          PACKAGES: libreoffice-writer-nogui fonts-dejavu-core
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer-nogui fonts-dejavu-core
+          for attempt in 1 2 3; do
+            if sudo timeout -k 10 60 apt-get update -qq &&
+               sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends --download-only $PACKAGES; then
+              break
+            fi
+            echo "::warning::LibreOffice download attempt $attempt failed or stalled"
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 5
+          done
+          sudo apt-get install -y -qq --no-install-recommends $PACKAGES
           soffice --version
 
       - name: Test

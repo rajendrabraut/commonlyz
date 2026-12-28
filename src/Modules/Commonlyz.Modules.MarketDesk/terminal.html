@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketDesk terminal</title>
+<link rel="stylesheet" href="/_content/Commonlyz.Modules.MarketDesk/terminal/terminal.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i>◢</i>MarketDesk</div>
+  <div class="sym">
+    <button class="sym-btn" id="symBtn"><span id="symName">BTCUSD</span><span class="mono" id="symLast">—</span><span class="pill" id="symChg">0.00%</span>▾</button>
+    <div class="menu" id="symMenu"></div>
+  </div>
+  <span class="pill bid" id="hdrBid">—</span><span class="pill ask" id="hdrAsk">—</span>
+  <div class="sep"></div>
+  <div class="tfs" id="tfs"></div>
+  <div class="sep"></div>
+  <div class="sym">
+    <button class="hbtn" id="indBtn">ƒx Indicators ▾</button>
+    <div class="menu ind-menu" id="indMenu"></div>
+  </div>
+  <button class="hbtn" id="replayBtn" title="Bar replay">⟲ Replay</button>
+  <div class="spacer"></div>
+  <span class="mode" id="mode">CONNECTING</span>
+  <span class="eq" id="hdrEq">Equity —</span>
+</header>
+<main>
+  <nav class="rail" id="rail"></nav>
+  <section class="chart-wrap" id="chartWrap">
+    <canvas id="chart"></canvas>
+    <div class="float-tools" id="floatTools"></div>
+    <div class="hint" id="hint"></div>
+    <div class="replay-bar" id="replayBar" title="Replay moves the chart only: orders, positions and alerts keep using the current prices.">
+      <span class="muted rp-label" id="rpLabel">Replay</span>
+      <button id="rpPlay" title="Play / pause">▶</button>
+      <button id="rpStep" title="Step forward">⏭</button>
+      <span id="rpSpeeds"></span>
+      <button id="rpPick" title="Choose a new start bar">⇤ Start</button>
+      <button id="rpExit" title="Exit replay">✕</button>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="tabs" id="sideTabs">
+      <button data-p="ticket" class="on">Order</button><button data-p="domPane">Depth</button><button data-p="watch">Watchlist</button>
+    </div>
+    <div class="pane on" id="ticket">
+      <div class="ticket">
+        <div class="head"><span>NEW ORDER</span><span class="mono" id="tkSym">BTCUSD</span></div>
+        <div class="bs">
+          <button class="buy on" id="tkBuy"><small>BUY</small><span id="tkAsk">—</span></button>
+          <button class="sell" id="tkSell"><small>SELL</small><span id="tkBid">—</span></button>
+        </div>
+        <div>
+          <div class="lbl">Order type</div>
+          <div class="seg" id="tkKinds"><button data-k="MARKET" class="on">MARKET</button><button data-k="LIMIT">LIMIT</button><button data-k="STOP">STOP</button><button data-k="STOP_LIMIT">STOP LMT</button></div>
+        </div>
+        <div id="tkPriceRow">
+          <div class="two">
+            <div id="tkStopBox"><div class="lbl">Stop price</div><input id="tkStop" inputmode="decimal" placeholder="0.00" /></div>
+            <div id="tkLimitBox"><div class="lbl">Limit price</div><input id="tkLimit" inputmode="decimal" placeholder="0.00" /></div>
+          </div>
+        </div>
+        <div>
+          <div class="lbl">Volume (units)</div>
+          <div class="field"><button id="tkMinus">−</button><input id="tkQty" inputmode="decimal" value="0.1" /><button id="tkPlus">+</button></div>
+          <div class="presets" id="tkPresets"></div>
+        </div>
+        <div class="two">
+          <div><div class="lbl">Take profit</div><input id="tkTp" inputmode="decimal" placeholder="Optional" /></div>
+          <div><div class="lbl">Stop loss</div><input id="tkSl" inputmode="decimal" placeholder="Optional" /></div>
+        </div>
+        <div class="summary mono">
+          <div><span>Notional</span><span id="tkNotional">—</span></div>
+          <div><span>Margin required (10×)</span><span id="tkMargin">—</span></div>
+          <div><span>Commission (0.04%)</span><span id="tkFee">—</span></div>
+          <div><span>Free margin</span><span id="tkFree">—</span></div>
+        </div>
+        <button class="submit buy" id="tkSubmit">Buy</button>
+        <div class="msg" id="tkMsg"></div>
+      </div>
+    </div>
+    <div class="pane" id="domPane"><div class="dom" id="dom"></div></div>
+    <div class="pane watch" id="watch"></div>
+  </aside>
+</main>
+<footer>
+  <div class="ftop">
+    <div class="tabs" id="botTabs">
+      <button data-p="bPos" class="on">Positions <span id="nPos"></span></button><button data-p="bOrd">Orders <span id="nOrd"></span></button><button data-p="bHist">History</button><button data-p="bFills">Fills</button><button data-p="bAlerts">Alerts <span id="nAl"></span></button>
+    </div>
+    <div class="acct">
+      <span><b>Balance</b><span id="aBal">—</span></span><span><b>Equity</b><span id="aEq">—</span></span><span><b>Margin</b><span id="aMar">—</span></span><span><b>Free</b><span id="aFree">—</span></span><span><b>Unrealized</b><span id="aUn">—</span></span><span><b>Realized</b><span id="aRe">—</span></span>
+      <button class="act" id="resetAcct" title="Back to $100,000">Reset</button>
+      <a class="credit" href="https://github.com/RitOnchain/opentick" target="_blank" rel="noopener noreferrer">Based on OpenTick (MIT)</a>
+    </div>
+  </div>
+  <div class="pane on" id="bPos"></div><div class="pane" id="bOrd"></div><div class="pane" id="bHist"></div><div class="pane" id="bFills"></div><div class="pane" id="bAlerts"></div>
+</footer>
+<div class="toasts" id="toasts"></div>
+<script src="/_content/Commonlyz.Modules.MarketDesk/terminal/engine.js"></script>
+<script src="/_content/Commonlyz.Modules.MarketDesk/terminal/terminal.js"></script>
+</body>
+</html>

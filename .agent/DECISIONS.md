@@ -52,7 +52,7 @@
 ### D-014 Project automation ("pilot") — REVIEW: confirmed by owner 2026-12-04
 - Source: owner chat 2026-12-03 ("automate my project: ask what to do / not do, plan, execute, implement, what is remaining, security, architecture").
 - Decision: rules in `CLAUDE.md` (autonomy, gates with "Run when", architecture + security rules), state in `.agent/`, eight `/pilot*` skills, three read-only reviewer agents (security, architecture, verifier), and a PreToolUse guard hook that enforces the "never" rules in code.
-- Autonomy (owner's choice): commit, push `agent/*` branches and open PRs without asking; never merge, push main or force-push.
+- Autonomy (owner's choice): commit, push `agent/*` branches and open PRs without asking; never merge, push main or force-push. (Merging: changed by D-019.)
 - Skills and agents hold no project facts: everything project-specific is in `CLAUDE.md`, so the same files work in any repo via `~/.claude/templates/pilot/install.ps1` (owner chose "repo + reusable template").
 - Alternatives: one big prompt (no enforcement, drifts); separate plugin (more moving parts for one owner).
 
@@ -77,3 +77,19 @@
   non-root container or bubblewrap namespace on Linux), which depends on how Kamala will be deployed.
 - Alternatives rejected for now: CreateProcessAsUser with a restricted/low-integrity token (large P/Invoke surface,
   LibreOffice breaks under Low IL); bubblewrap (an installed tool, plus Ubuntu 24.04 restricts user namespaces).
+
+### D-018 — Outside repos: re-implement or adapt the safe ones, catalogue the rest (2026-12-23)      REVIEW: yes
+- Context: the owner asked for 14 GitHub repos to be made safe and integrated. Only two are small, permissively licensed and web-based.
+  The others are large apps in other stacks, desktop programs, or carry licences CLAUDE.md §3 forbids (AGPL, noncommercial, none).
+- Decision: OpenTick becomes the MarketDesk module (browser files only, live exchange feed removed) and YT-Channel-Saver becomes
+  UploadCheck. Every repo gets an AppHub page with its verdict, licence, findings and safe-use steps. AppHub never downloads, runs or embeds them;
+  an administrator can add a link to their own copy, except for apps marked "do not use".
+- MarketDesk runs in a same-origin frame with its own strict Content-Security-Policy, so its drawings persist and nothing can connect out.
+- Rejected: copying whole repos into the solution (licences, thousands of unreviewed packages); iframes to outside sites (new third-party origins, §4);
+  live prices from an exchange (same rule, and simulated prices are enough for practice).
+
+### D-019 — The agent handles GitHub routine work, merges included, and vets outside code (2026-12-28)      REVIEW: no
+- Source: owner chat 2026-12-28 ("small task like pull, push, merge and other github thing you handle yourself, you just tell me";
+  "first check if that github link contains any security risk ... try to resolve them and notify, then to proceed or not").
+- Decision: `CLAUDE.md` §3 and `AGENTS.md`. Merges only through a pull request with green checks; direct pushes to `main` and force-pushes stay forbidden.
+- Open: the deny rule in `.claude/settings.json` and the check in `guard.ps1` still block merging. An agent does not loosen its own guard, so the owner removes them.

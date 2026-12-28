@@ -1,12 +1,13 @@
 ---
 name: pilot-deliver
-description: Ship the current agent/* branch for review - final gates, push the branch, open or update the pull request with a summary built from .agent/PROGRESS.md, then read CI. Never merges. Use when work is ready for review or the owner says push / open a PR / deliver.
+description: Ship the current agent/* branch for review - final gates, push the branch, open or update the pull request with a summary built from .agent/PROGRESS.md, then read CI; merge when CLAUDE.md §3 allows it. Use when work is ready for review or the owner says push / open a PR / deliver.
 argument-hint: "[base branch, default main]"
 ---
 
-# Deliver: push and open the PR (never merge)
+# Deliver: push, open the PR, merge when allowed
 
-Autonomy (`CLAUDE.md` §3): pushing your own `agent/*` branch and opening a PR is allowed; merging never is.
+Autonomy (`CLAUDE.md` §3): pushing your own `agent/*` branch and opening a PR is allowed; merging
+only under the conditions there.
 
 ## Steps
 
@@ -24,4 +25,5 @@ Autonomy (`CLAUDE.md` §3): pushing your own `agent/*` branch and opening a PR i
    body, and tell the owner `gh auth login` would let the agent open PRs itself.
 5. **CI**: read the checks once (`gh pr checks`). Report state; do not poll in a loop. Failures → diagnose and fix on the
    branch (back to `/pilot-build`), never by weakening tests or workflows.
-6. **Record**: PROGRESS.md entry with the PR link and CI state. Tell the owner the PR is theirs to review and merge.
+6. **Record**: PROGRESS.md entry with the PR link and CI state. If `CLAUDE.md` §3 allows the merge,
+   merge and report it; otherwise tell the owner the PR is ready for them to merge.

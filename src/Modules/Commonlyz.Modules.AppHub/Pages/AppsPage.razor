@@ -1,0 +1,14 @@
+@page "/apps"
+
+<PageHeader Title="AppHub" Subtitle="Outside apps, reviewed for safety before anyone here uses them." />
+
+<div class="module-grid">
+    @foreach (var app in Catalog.All)
+    {
+        <a class="module-card card" href="@($"apps/{app.Slug}")">
+            <h3>@app.Name</h3>
+            <p class="muted">@app.Summary</p>
+            <div><VerdictBadge Verdict="app.Verdict" /> <span class="badge">@app.Kind</span></div>
+        </a>
+    }
+</div>

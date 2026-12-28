@@ -123,6 +123,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 .stat-value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat-hint { color: var(--muted); font-size: 0.8rem; }
 .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.module-grid > .card { margin-top: 0; }   /* the grid gap already separates them */
 .module-card { color: var(--text); display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, transform .15s; }
 .module-card:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
 .module-card p { margin: 0; font-size: 0.9rem; flex: 1; }
@@ -349,3 +350,6 @@ tfoot td { font-weight: 600; border-bottom: 0; }
 .pill.pos { background: var(--success-soft); color: var(--success); }
 .pill.zero { background: var(--surface-2); color: var(--muted); }
 .pill.neg { background: var(--danger-soft); color: var(--danger); }
+
+/* Full-size embedded page (MarketDesk terminal) */
+.embed { display: block; width: 100%; height: calc(100vh - 190px); min-height: 560px; border: 1px solid var(--border); border-radius: 10px; background: #0b0e14; }

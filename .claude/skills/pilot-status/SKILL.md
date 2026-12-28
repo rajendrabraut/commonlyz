@@ -35,7 +35,7 @@ Blocking
 1. Q-NNN needs your answer: …            → reply, or /pilot-intake
 Next up
 2. T-NNN Add … (todo)                    → /pilot-build T-NNN
-3. PR #N open, CI green, mergeable       → your review/merge (agent never merges)
+3. PR #N open, CI green, mergeable       → merge (agent if CLAUDE.md §3 allows, else you)
 Later / follow-ups
 4. R-NNN <risk title> (MEDIUM)
 Environment

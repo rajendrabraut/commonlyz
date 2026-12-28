@@ -68,3 +68,34 @@ STATUS: IN_PROGRESS
 - Found by a /pilot-status sweep: `eng/doctor.ps1` said the .NET 10 SDK was MISSING (exit 1) although every build used it. It prepended `~/.dotnet` and then `Program Files/dotnet` (SDK 8 only), so the older one won. It also called Docker "ok" with the engine stopped (the cause of the failed DB-test run on 2026-12-03) and `gh` "ok" while logged out (why PRs had to be opened by hand).
 - Changed: doctor picks the first dotnet that has an SDK 10; Docker is ok only when `docker info` answers; gh only when `gh auth status` passes; each fix line matches the state (start Docker Desktop / gh auth login, not reinstall). `eng/kamala.ps1` always puts `~/.dotnet` first (same SDK 8 shadowing when it was already on PATH but later).
 - Verification: with PATH = Program Files dotnet (8.0.428) before ~/.dotnet: `dotnet --version` → 8.0.428; kamala.ps1's logic → 10.0.404; doctor → ".NET 10 SDK ok 10.0.404". Doctor on this PC: 8 ok; Docker (engine stopped), gh (logged out), LocalDB, .env missing, all optional; exit 0.
+
+## 2026-12-22 — T-017 Kamala workflow survives a stalled package download — DONE
+- Found: Kamala run 48105384539 on `main` (852962f, 2026-12-08) sat in "Install LibreOffice" for 1660 s until the 30-minute job limit cancelled it; tests never started. The same step took 15–40 s in the eight earlier successful runs, and the same tree passed on PR #6. The log was not readable (no GitHub login here), so the exact cause of the stall is unknown.
+- Changed: `.github/workflows/kamala.yml` (owner approved in chat, "Yes, harden it"): downloads are cut off (60 s update, 120 s download) and tried 3 times; the install then runs from the downloaded packages and is never killed mid-way; the step is limited to 10 minutes.
+- Verification: the step's script, extracted from the workflow, against a fake apt-get with shortened limits: 0 stalls → exit 0; 2 stalls → exit 0 on try 3; 3 stalls → exit 1, install never started. Not run locally: the workflow itself; it runs on the pull request.
+- Merged since the last entry: PRs #4, #5, #6 into `main` (852962f, pushed by the owner 2026-12-08).
+
+## 2026-12-28 — T-019, T-020, T-021 Outside apps in Commonlyz — DONE locally, CI pending
+- Changed: new modules UploadCheck, MarketDesk and AppHub with their tests; THIRD-PARTY-NOTICES.md ships with the published app; smoke test covers 18 modules.
+- Independent review (security, architecture): both FAIL, all findings fixed. Orders that fill at once are checked at the price they fill at; every
+  fill pays the spread; a mistyped stop loss is refused instead of ignored; prices follow the clock, so a reload no longer replays a known market;
+  odd saved drawings cannot stop the page; "do not use" apps have no outside link.
+- Found in Edge: MarketDesk's order panel was cut off, AppHub cards were misaligned, a white scrollbar. Fixed. The test host did not serve the
+  modules' files, which would have failed in CI. Fixed in `AppFactory.cs`.
+- Verification: unit tests → 67/67. `node --test tests/MarketDesk/engine.test.mjs` → 10/10. Page tests on SQLite → 64/65; the failing one
+  (`Every_module_reports_dashboard_stats`) uses a SQL Server date function in TimeTrack that SQLite lacks. Edge 159: all 15 app pages, a full
+  UploadCheck run with a stale second tab, MarketDesk orders and layout.
+- Build: 0 errors, but RED as the gate defines it: NU1902/NU1903 (R-009) were let through on the command line only.
+- Not run: tests on SQL Server (R-013), Kamala tests (not touched), Docker image build, a second review of the fixes.
+- Next: Q-003 (package update), Q-004 (GitHub sign-in), then the PR.
+
+## 2026-12-28 — T-024 Microsoft packages to 10.0.16 (R-009) — DONE
+- Changed: `Directory.Packages.props` (12 packages) and `.config/dotnet-tools.json` (dotnet-ef), 10.0.13 → 10.0.16. Owner approved in chat (Q-003).
+- Verification: `dotnet build Commonlyz.slnx -c Release` → 0 warnings, 0 errors, no exceptions. `dotnet list package --vulnerable
+  --include-transitive` → none in 27 projects. Unit 67/67, engine 10/10, pages on SQLite 64/65 (same SQLite-only gap).
+- Not run locally: SQL Server tests and Kamala tests; CI runs both on the pull request.
+
+## 2026-12-28 — Pull request #7 opened; owner's new working rules (D-019)
+- https://github.com/rajendrabraut/commonlyz/pull/7 — on commit 67fb0e8 all four checks passed: build-test (SQL Server tests), iis, kamala, image.
+- Changed: `CLAUDE.md` §3, new `AGENTS.md`, D-019 and the pilot skills: routine GitHub work and green merges without asking, outside code vetted first.
+- Not done: merging. The deny rule and the guard hook still block it, and only the owner lifts those.

@@ -31,3 +31,30 @@
 
 ### R-008 [LOW] Word tool pages don't check /v1/capabilities — RESOLVED 2026-12-03 (T-011)
 - Without LibreOffice on the server, Word tools only fail after upload. Fix: tool.js reads capabilities and disables Run with a notice.
+
+### R-009 [HIGH] Known vulnerabilities in ASP.NET Core Identity 10.0.13 — RESOLVED in code 2026-12-28 (T-024); servers still need .NET 10.0.16
+- CVE-2026-133289 (GHSA-fq9x-gv3c-8fxr, high 7.5): crafted text makes sign-in use excessive CPU, no account needed.
+  CVE-2026-136581 (GHSA-47j5-f64q-w7xc, moderate 6.5): denial of service in passkeys by a signed-in user.
+- Both published 2026-12-10 and fixed in 10.0.16. The shared runtime is affected too, so every server also needs .NET 10.0.16.
+  `eng/iis/setup-iis.ps1` only installs the Hosting Bundle when it is missing, so update the bundle by hand on an existing server.
+
+### R-010 [MEDIUM] AppHub verdicts age — OPEN (accepted)
+- Each verdict covers one commit, read on 2026-12-23, by reading only. A newer version can be better or worse. Each page shows the commit and date.
+
+### R-011 [LOW] MarketDesk engine tests are not in CI — OPEN
+- `node --test tests/MarketDesk/engine.test.mjs` runs locally. Adding it to `ci.yml` is an "ask first" change.
+
+### R-012 [HIGH] Composa must be fixed before it is shipped as the Windows version — OPEN (T-022)
+- Read at dvdstelt/Composa 86529d3 (MIT, .NET 10 + Avalonia); nothing was run. Fix in the owner's fork, in this order:
+  1. HIGH `Composa.Core/IO/ProjectFile.cs:161-166`: mask and image share a cache key, so a crafted project can corrupt memory.
+  2. HIGH `IO/ImageFiles.cs:22-27`, `BundledImageMagick.cs:51`: the ImageMagick fallback skips the pixel limit and any format limit.
+  3. MEDIUM `IO/Psd/PsdDescriptor.cs:48-75`: unlimited nesting. MEDIUM `ProjectFile.cs:229-233`, `Xcf/XcfReader.cs:50-66`: decompression bombs.
+  4. MEDIUM `FileReveal.cs:20`, `IO/ImageMagick.cs:117,152`: helper programs started by name only.
+  5. MEDIUM `UpdateCheck.cs`, `UpdateDownload.cs`: unsigned updates that would offer the original project's installer.
+  6. MEDIUM `Mcp/ComposaTools*.cs`: AI control accepts any path, including network shares. LOW: `release.yml` permissions and unpinned actions.
+- Also: System.Text.Json 10.0.10 needs 10.0.16; the "by permission" Lolly files (MPL-2.0) need written permission or MPL terms;
+  a fork needs its own name, icons, app id and update feed.
+
+### R-013 [LOW] Local database tests run on SQLite, not SQL Server — OPEN (accepted)
+- Docker makes the owner's PC hang. Page tests run locally on SQLite in a scratch host; SQL Server locks, migrations and
+  date functions are only proven by CI on a pull request.

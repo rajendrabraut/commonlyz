@@ -23,6 +23,9 @@ public static class ModuleCatalog
         new Modules.TeamChat.TeamChatModule(),
         new Modules.StatusBoard.StatusBoardModule(),
         new Modules.BudgetPlan.BudgetPlanModule(),
+        new Modules.UploadCheck.UploadCheckModule(),
+        new Modules.MarketDesk.MarketDeskModule(),
+        new Modules.AppHub.AppHubModule(),
     ];
 
     public static Assembly[] Assemblies => [.. All.Select(m => m.GetType().Assembly).Distinct()];

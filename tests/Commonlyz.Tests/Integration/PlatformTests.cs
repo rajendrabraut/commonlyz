@@ -12,11 +12,11 @@ public class PlatformTests(AppFactory app)
     public static TheoryData<string> AdminRoutes => [.. ModuleCatalog.All.Select(m => m.Info.Route).Append("/").Append("/users").Append("/email")];
 
     [Fact]
-    public void All_fifteen_modules_are_registered_with_unique_keys_and_routes()
+    public void All_eighteen_modules_are_registered_with_unique_keys_and_routes()
     {
-        ModuleCatalog.All.Count.ShouldBe(15);
-        ModuleCatalog.All.Select(m => m.Info.Key).Distinct().Count().ShouldBe(15);
-        ModuleCatalog.All.Select(m => m.Info.Route).Distinct().Count().ShouldBe(15);
+        ModuleCatalog.All.Count.ShouldBe(18);
+        ModuleCatalog.All.Select(m => m.Info.Key).Distinct().Count().ShouldBe(18);
+        ModuleCatalog.All.Select(m => m.Info.Route).Distinct().Count().ShouldBe(18);
     }
 
     [Theory]

@@ -1,0 +1,85 @@
+@page "/uploadcheck/{Id:int}"
+@inherits ModulePage
+@inject UploadCheckService Checks
+@inject NavigationManager Navigation
+
+@if (_video is null)
+{
+    <Alerts Error="@Error" />
+}
+else
+{
+    var locked = _video.PublishedUtc is not null;
+    <PageHeader Title="@_video.Title" Subtitle="@($"{_ticked.Count} of {Checklist.Keys.Count} checks done")">
+        <a class="btn" href="uploadcheck"><Icon Name="left" /> Videos</a>
+        @if (locked)
+        {
+            <span class="badge ok">published</span>
+        }
+        else
+        {
+            <button class="btn primary" @onclick="PublishAsync" disabled="@(Busy || _ticked.Count < Checklist.Keys.Count)">Mark as published</button>
+        }
+    </PageHeader>
+    <Alerts Error="@Error" Success="@Success" />
+
+    @if (_video.Notes is not null) { <p class="muted">@_video.Notes</p> }
+
+    @foreach (var section in Checklist.Sections)
+    {
+        <section class="card">
+            <h2>@section.Title</h2>
+            <ul class="list">
+                @foreach (var item in section.Items)
+                {
+                    <li>
+                        <label class="check">
+                            <input type="checkbox" disabled="@(locked || Busy)"
+                                   @bind:get="_ticked.Contains(item.Key)" @bind:set="value => SetAsync(item.Key, value)" />
+                            @item.Text
+                        </label>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <ConfirmButton Text="Delete video" OnConfirm="DeleteAsync" />
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Video? _video;
+    private HashSet<string> _ticked = [];
+
+    protected override Task OnParametersSetAsync() => RunAsync(LoadAsync);
+
+    private async Task LoadAsync()
+    {
+        _video = await Checks.GetAsync(Id);
+        _ticked = [.. _video.Ticks.Select(t => t.ItemKey).Where(Checklist.Keys.Contains)];
+    }
+
+    // Reload even after a refusal: another tab may have published or unticked in the meantime.
+    private async Task SetAsync(string key, bool ticked)
+    {
+        var ok = await RunAsync(() => Checks.SetTickAsync(Id, key, ticked));
+        var error = Error;
+        await RunAsync(LoadAsync);
+        if (!ok)
+            Error = error;
+    }
+
+    private Task PublishAsync() => RunAsync(async () =>
+    {
+        await Checks.PublishAsync(Id);
+        await LoadAsync();
+    }, "Marked as published. The checks are now locked.");
+
+    private Task DeleteAsync() => RunAsync(async () =>
+    {
+        await Checks.DeleteAsync(Id);
+        Navigation.NavigateTo("uploadcheck");
+    });
+}
