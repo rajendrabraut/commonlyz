@@ -6,4 +6,5 @@
 tests/
 eng/
 *.md
+!THIRD-PARTY-NOTICES.md
 .env

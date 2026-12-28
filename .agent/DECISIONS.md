@@ -77,3 +77,13 @@
   non-root container or bubblewrap namespace on Linux), which depends on how Kamala will be deployed.
 - Alternatives rejected for now: CreateProcessAsUser with a restricted/low-integrity token (large P/Invoke surface,
   LibreOffice breaks under Low IL); bubblewrap (an installed tool, plus Ubuntu 24.04 restricts user namespaces).
+
+### D-018 — Outside repos: re-implement or adapt the safe ones, catalogue the rest (2026-12-23)      REVIEW: yes
+- Context: the owner asked for 14 GitHub repos to be made safe and integrated. Only two are small, permissively licensed and web-based.
+  The others are large apps in other stacks, desktop programs, or carry licences CLAUDE.md §3 forbids (AGPL, noncommercial, none).
+- Decision: OpenTick becomes the MarketDesk module (browser files only, live exchange feed removed) and YT-Channel-Saver becomes
+  UploadCheck. Every repo gets an AppHub page with its verdict, licence, findings and safe-use steps. AppHub never downloads, runs or embeds them;
+  an administrator can add a link to their own copy, except for apps marked "do not use".
+- MarketDesk runs in a same-origin frame with its own strict Content-Security-Policy, so its drawings persist and nothing can connect out.
+- Rejected: copying whole repos into the solution (licences, thousands of unreviewed packages); iframes to outside sites (new third-party origins, §4);
+  live prices from an exchange (same rule, and simulated prices are enough for practice).

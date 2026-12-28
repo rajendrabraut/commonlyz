@@ -8,7 +8,7 @@ using Testcontainers.MsSql;
 
 namespace Commonlyz.Tests.Integration;
 
-/// <summary>Boots the whole platform (host + all 15 modules) against a throwaway SQL Server 2022 container.</summary>
+/// <summary>Boots the whole platform (host + all 18 modules) against a throwaway SQL Server 2022 container.</summary>
 public sealed partial class AppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AdminEmail = "admin@test.local";
@@ -36,6 +36,7 @@ public sealed partial class AppFactory : WebApplicationFactory<Program>, IAsyncL
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseStaticWebAssets();   // only Development loads the module libraries' files by itself
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Admin:Email", AdminEmail);

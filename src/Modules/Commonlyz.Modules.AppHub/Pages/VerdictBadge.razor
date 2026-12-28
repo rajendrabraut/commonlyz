@@ -1,0 +1,15 @@
+<span class="badge @_look.Css">@_look.Label</span>
+
+@code {
+    private (string Label, string Css) _look;
+
+    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
+
+    protected override void OnParametersSet() => _look = Verdict switch
+    {
+        Verdict.BuiltIn => ("built in", "ok"),
+        Verdict.LinkOnly => ("link only", "info"),
+        Verdict.FixFirst => ("fix before use", "warn"),
+        _ => ("do not use", "bad"),
+    };
+}

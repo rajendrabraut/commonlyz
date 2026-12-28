@@ -10,7 +10,7 @@ Two products in one .NET 10 solution (`Commonlyz.slnx`):
 
 | Product | What | Where |
 |---|---|---|
-| **Commonlyz** | 15 self-hosted apps (ShortLink, TimeTrack, Wiki, Chat, …) in one Blazor Server host, one SQL Server DB, one sign-in | `src/Commonlyz.Core`, `src/Commonlyz.Web`, `src/Modules/Commonlyz.Modules.<App>`, `tests/Commonlyz.Tests` |
+| **Commonlyz** | 18 self-hosted apps (ShortLink, TimeTrack, Wiki, Chat, …) in one Blazor Server host, one SQL Server DB, one sign-in | `src/Commonlyz.Core`, `src/Commonlyz.Web`, `src/Modules/Commonlyz.Modules.<App>`, `tests/Commonlyz.Tests` |
 | **Kamala** | File converter and image toolkit (iLovePDF-style): API + MVC site + engines | `src/Kamala.{Domain,Application,Infrastructure,Api,Web}`, `engines/imgcore` (Rust), `engines/docengine` (Python), `tests/Kamala.Tests` |
 
 Ops: `eng/` (module scaffolding, IIS, `doctor.ps1`, `kamala.ps1`), `.github/workflows/` (`ci.yml`, `iis.yml`, `kamala.yml`).

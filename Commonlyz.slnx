@@ -4,11 +4,13 @@
     <Project Path="src/Commonlyz.Web/Commonlyz.Web.csproj" />
   </Folder>
   <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Commonlyz.Modules.AppHub/Commonlyz.Modules.AppHub.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.BudgetPlan/Commonlyz.Modules.BudgetPlan.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.ClientCollect/Commonlyz.Modules.ClientCollect.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.DailyJournal/Commonlyz.Modules.DailyJournal.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.FormFlow/Commonlyz.Modules.FormFlow.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.LinkHub/Commonlyz.Modules.LinkHub.csproj" />
+    <Project Path="src/Modules/Commonlyz.Modules.MarketDesk/Commonlyz.Modules.MarketDesk.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.PixelSqueeze/Commonlyz.Modules.PixelSqueeze.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.ShortLink/Commonlyz.Modules.ShortLink.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.SlotBook/Commonlyz.Modules.SlotBook.csproj" />
@@ -19,6 +21,7 @@
     <Project Path="src/Modules/Commonlyz.Modules.TeamChat/Commonlyz.Modules.TeamChat.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.TeamWiki/Commonlyz.Modules.TeamWiki.csproj" />
     <Project Path="src/Modules/Commonlyz.Modules.TimeTrack/Commonlyz.Modules.TimeTrack.csproj" />
+    <Project Path="src/Modules/Commonlyz.Modules.UploadCheck/Commonlyz.Modules.UploadCheck.csproj" />
   </Folder>
   <Folder Name="/src/Kamala/">
     <Project Path="src/Kamala.Domain/Kamala.Domain.csproj" />

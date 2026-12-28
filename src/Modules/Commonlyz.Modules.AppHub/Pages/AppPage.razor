@@ -1,0 +1,87 @@
+@page "/apps/{Slug}"
+@inherits ModulePage
+@inject LaunchLinks Links
+
+@if (_app is null)
+{
+    <PageHeader Title="App not found" />
+    <EmptyState Message="There is no reviewed app at this address." IconName="grid" />
+}
+else
+{
+    <PageHeader Title="@_app.Name" Subtitle="@_app.Summary">
+        @if (_launch is not null)
+        {
+            <a class="btn primary" href="@_launch" target="@(_app.BuiltInRoute is null ? "_blank" : null)" rel="noopener noreferrer">Open @_app.Name</a>
+        }
+    </PageHeader>
+    <Alerts Error="@Error" Success="@Success" />
+
+    <section class="card">
+        <h2>Verdict <VerdictBadge Verdict="_app.Verdict" /></h2>
+        <p>@_app.Reason</p>
+        <ul>
+            @foreach (var finding in _app.Findings)
+            {
+                <li>@finding</li>
+            }
+        </ul>
+    </section>
+
+    @if (_app.Steps.Count > 0)
+    {
+        <section class="card">
+            <h2>@(_app.Verdict == Verdict.BuiltIn ? "What changed from the original" : "How to use it")</h2>
+            <ol>
+                @foreach (var step in _app.Steps)
+                {
+                    <li>@step</li>
+                }
+            </ol>
+            @if (_launch is null && _app.Verdict is Verdict.LinkOnly or Verdict.FixFirst)
+            {
+                <p class="muted">To show an Open button here, set <code>@LaunchLinks.SettingName(_app)</code> to the address of your copy.</p>
+            }
+        </section>
+    }
+
+    <section class="card">
+        <h2>Details</h2>
+        <div class="table-wrap">
+            <table>
+                <tbody>
+                    <tr><th>Type</th><td>@_app.Kind</td></tr>
+                    <tr><th>Runs on</th><td>@_app.Platforms</td></tr>
+                    <tr><th>Licence</th><td>@_app.Licence</td></tr>
+                    <tr><th>Reviewed version</th><td><code>@_app.Commit</code>, by reading the code on @Catalog.ReviewedOn</td></tr>
+                    <tr><th>Source</th>
+                        <td>
+                            @if (_app.Verdict == Verdict.DoNotUse)
+                            {
+                                <code>@_app.Source</code>
+                            }
+                            else
+                            {
+                                <a href="@_app.Source" target="_blank" rel="noopener noreferrer">@_app.Source</a>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private AppEntry? _app;
+    private string? _launch;
+
+    [Parameter] public string Slug { get; set; } = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _app = Catalog.Find(Slug);
+        _launch = null;
+        if (_app is not null) await RunAsync(() => { _launch = Links.For(_app); return Task.CompletedTask; });
+    }
+}

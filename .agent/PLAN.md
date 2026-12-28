@@ -48,3 +48,17 @@ Browser ──> Kamala.Web (MVC, static UI, strict CSP)
 | REQ-3 | T-001, T-002 | ApiTests: Interactive_crop_then_enhance_and_degrade, Ai_upscale_doubles_resolution |
 | REQ-4 | all | project structure |
 | REQ-5 | T-003..T-005 | DomainTests, InfrastructureTests (zip bomb, content sniffing, id/expiry), ApiTests (headers, 404s, validation) |
+
+## Tasks (milestone M2 Outside apps, owner request 2026-12-22)
+Requirements (owner, chat): review every repo in the screenshots for security problems, bring the safe ones into Commonlyz with
+a page each, fork repos that must be changed, and give Mac-only apps a Windows version.
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| T-018 | Security review of the 14 repos in quarantine (nothing run) — check: a verdict with findings per repo | done | five reviewer reports; verdicts in `Catalog.cs` |
+| T-019 | UploadCheck module (from YT-Channel-Saver) — check: UploadCheckTests | done, CI pending | page tests on SQLite; full flow in Edge 2026-12-28 |
+| T-020 | MarketDesk module (from OpenTick, fixed) — check: engine tests, MarketDeskTests, browser | done, CI pending | engine tests 10/10 (5 of them failed before the review fixes); orders, limits and layout checked in Edge 2026-12-28 |
+| T-021 | AppHub: one page per repo, launch link never shown for "do not use" — check: AppHubTests, PlatformTests | done, CI pending | 15 pages open in Edge; no link for the 3 "do not use" apps |
+| T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | blocked | base chosen: Composa; fixes listed in R-012. Q-004, needs GitHub sign-in |
+| T-023 | Forks of the repos that need changes | blocked | Q-004 |
+| T-024 | Raise the Microsoft 10.0.13 packages to 10.0.16 (CVE-2026-133289, CVE-2026-136581) — check: build without NU1902/NU1903 | blocked | Q-003 |

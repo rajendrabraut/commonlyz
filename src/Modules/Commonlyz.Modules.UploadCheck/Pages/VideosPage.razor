@@ -1,0 +1,73 @@
+@page "/uploadcheck"
+@inherits ModulePage
+@inject UploadCheckService Checks
+@inject NavigationManager Navigation
+
+<PageHeader Title="UploadCheck" Subtitle="Check every video before it goes live." />
+<Alerts Error="@Error" Success="@Success" />
+
+<section class="card">
+    <h2>New video</h2>
+    <EditForm Model="_form" OnSubmit="CreateAsync" class="form-row">
+        <label class="field wide"><span>Title</span><InputText @bind-Value="_form.Title" required maxlength="200" /></label>
+        <label class="field wide"><span>Notes (optional)</span><InputText @bind-Value="_form.Notes" maxlength="2000" /></label>
+        <button class="btn primary" disabled="@Busy">Start checks</button>
+    </EditForm>
+</section>
+
+<section class="card">
+    @if (_videos.Count == 0)
+    {
+        <EmptyState Message="No videos yet. Add the one you are working on." IconName="check" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Video</th><th class="num">Checks</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach (var v in _videos)
+                    {
+                        var done = v.Ticks.Count(t => Checklist.Keys.Contains(t.ItemKey));
+                        <tr>
+                            <td><a href="@($"uploadcheck/{v.Id}")">@v.Title</a></td>
+                            <td class="num">@done / @Checklist.Keys.Count</td>
+                            <td>
+                                @if (v.PublishedUtc is not null) { <span class="badge ok">published</span> }
+                                else if (done == Checklist.Keys.Count) { <span class="badge info">ready</span> }
+                                else { <span class="badge">in progress</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card">
+    <h2>Every month</h2>
+    <ul>
+        @foreach (var text in Checklist.Monthly) { <li>@text</li> }
+    </ul>
+    <p class="muted small">Checks adapted from <a href="https://github.com/generalizingai/YT-Channel-Saver" target="_blank" rel="noopener noreferrer">YT-Channel-Saver</a> (MIT).</p>
+</section>
+
+@code {
+    private IReadOnlyList<Video> _videos = [];
+    private readonly Form _form = new();
+
+    protected override async Task OnInitializedAsync() => _videos = await Checks.ListAsync();
+
+    private Task CreateAsync() => RunAsync(async () =>
+    {
+        var id = await Checks.CreateAsync(_form.Title, _form.Notes);
+        Navigation.NavigateTo($"uploadcheck/{id}");
+    });
+
+    private sealed class Form
+    {
+        public string Title { get; set; } = "";
+        public string? Notes { get; set; }
+    }
+}
