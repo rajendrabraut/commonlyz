@@ -68,7 +68,7 @@ In working order. "Owner first" means the owner must answer or act before the ta
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| T-025 | Make formatted text safe to show to other users (R-014, HIGH) — check: new cases in `CoreTests` fail first, then pass; normal formatting in TeamWiki and DailyJournal still works | todo | |
+| T-025 | Make formatted text safe to show to other users (R-014, HIGH) — check: new cases in `CoreTests` fail first, then pass; normal formatting in TeamWiki and DailyJournal still works | done | `CoreTests`: 14 new cases failed on the old code; unit tests 93/93; build 0 warnings. Not opened in a browser |
 | T-026 | End access on open pages when a user is deleted or stops being an admin (R-015) — check: a test with a changed user shows the open session is signed out within the check interval | todo | |
 | T-027 | Security headers for Commonlyz: Content-Security-Policy, nosniff, Referrer-Policy, HSTS (R-016) — check: `PlatformTests` asserts the headers; MarketDesk keeps its own stricter policy; every module page opens without a console error | todo | after T-025 |
 | T-028 | Compose file: no built-in passwords, SQL Server port on this PC only (R-017) — check: `docker compose config` fails with a clear message when a password is missing | blocked(Q-005) | owner first: production settings |

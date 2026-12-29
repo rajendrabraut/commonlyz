@@ -65,9 +65,10 @@
 - Docker makes the owner's PC hang. Page tests run locally on SQLite in a scratch host; SQL Server locks, migrations and
   date functions are only proven by CI on a pull request.
 
-### R-014 [HIGH] A signed-in member can affect other users through formatted text — OPEN (T-025)
-- Found 2026-12-29 and confirmed by a small local check. It needs an account; visitors without one cannot use it. The detail is kept out of this public
-  repository until it is fixed. Until then, give accounts only to people you trust.
+### R-014 [HIGH] A signed-in member can affect other users through formatted text — RESOLVED 2026-12-29 (T-025)
+- Found 2026-12-29 and confirmed by a small local check. It needs an account; visitors without one cannot use it. Fixed in
+  `Commonlyz.Core/Markdown.cs`: text can no longer set HTML attributes, and links and images keep only web, mail and same-site addresses.
+  A server is safe only once it runs a version with this fix.
 
 ### R-015 [MEDIUM] Open pages keep the old rights — OPEN (T-026)
 - No component re-checks a user while a page stays open (`Program.cs` registers only the default provider). A deleted user, or an admin made a member,

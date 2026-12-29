@@ -75,4 +75,50 @@ public class CoreTests
         html.ShouldContain("<strong>hi</strong>");
         html.ShouldNotContain("<script>");
     }
+
+    [Theory]
+    [InlineData("# Title {onclick=\"alert(1)\"}", "<h1")]
+    [InlineData("[a](https://example.com){onmouseover=\"alert(1)\"}", "<a")]
+    [InlineData("![a](</x\" onerror=\"alert(1).mp4>)", "<img")]
+    [InlineData("[a](https://example.com/\"onclick=\"alert(1))", "<a")]
+    public void Markdown_cannot_set_html_attributes(string markdown, string tag)
+    {
+        // Text may keep the characters; no tag may carry an event handler.
+        var html = Markdown.Render(markdown).Value;
+        html.ShouldContain(tag);
+        System.Text.RegularExpressions.Regex.IsMatch(html, "<[^>]*\\son\\w+=\"").ShouldBeFalse(html);
+    }
+
+    [Theory]
+    [InlineData("[a](javascript:alert(1))")]
+    [InlineData("[a](JavaScript:alert(1))")]
+    [InlineData("[a](java&#115;cript:alert(1))")]
+    [InlineData("[a](<java&#9;script:alert(1)>)")]
+    [InlineData("[a](<&#1;javascript:alert(1)>)")]
+    [InlineData("[a](vbscript:x)")]
+    [InlineData("[a](data:text/html,x)")]
+    [InlineData("<javascript:alert(1)>")]
+    [InlineData("[a][r]\n\n[r]: javascript:alert(1)")]
+    [InlineData("![a](javascript:alert(1))")]
+    [InlineData("![a](javascript:alert(1).mp4)")]
+    public void Markdown_drops_unsafe_addresses(string markdown)
+    {
+        var html = Markdown.Render(markdown).Value;
+        System.Text.RegularExpressions.Regex.Matches(html, "(?:href|src)=\"([^\"]*)\"").Select(m => m.Groups[1].Value).ShouldBe(["#"]);
+    }
+
+    [Theory]
+    [InlineData("[a](https://example.com/x?a=1:2)", "href=\"https://example.com/x?a=1:2\"")]
+    [InlineData("[a](/wiki/5)", "href=\"/wiki/5\"")]
+    [InlineData("[a](page?t=10:30)", "href=\"page?t=10:30\"")]
+    [InlineData("[a](#part)", "href=\"#part\"")]
+    [InlineData("[a](mailto:a@example.com)", "href=\"mailto:a@example.com\"")]
+    [InlineData("www.example.com", "href=\"http://www.example.com\"")]
+    [InlineData("![a](https://example.com/a.png)", "src=\"https://example.com/a.png\"")]
+    [InlineData("# My title", "id=\"my-title\"")]
+    [InlineData("- [x] done", "checked=\"checked\"")]
+    [InlineData("|a|\n|-:|\n|1|", "text-align: right;")]
+    [InlineData("x[^1]\n\n[^1]: note", "href=\"#fn:1\"")]
+    public void Markdown_keeps_normal_formatting(string markdown, string expected) =>
+        Markdown.Render(markdown).Value.ShouldContain(expected);
 }
