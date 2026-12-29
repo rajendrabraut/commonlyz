@@ -45,9 +45,12 @@
 - `node --test tests/MarketDesk/engine.test.mjs` runs locally. Adding it to `ci.yml` is an "ask first" change.
 
 ### R-012 [MEDIUM, was HIGH] Composa must be fixed before it is shipped as the Windows version — PARTLY FIXED (T-022)
-- 2026-12-28: items 1-6 below are fixed in the owner's fork (`agent/security-fixes`), each with a test that failed first. System.Text.Json is not
+- 2026-12-28: items 1-6 below are fixed in the owner's fork (pull request 1, merged), each with a test that failed first. System.Text.Json is not
   pulled in at all; the vulnerability scan of its 4 projects is clean. Still open: updates are not signed (they now come from the fork's own releases),
-  the LOW `release.yml` item (workflow edits are "ask first"), the Lolly permission in writing, and the fork's own name, icons and app id.
+  the LOW `release.yml` item (workflow edits are "ask first"), the Lolly permission in writing, and the first release.
+- 2026-12-29: the fixes were read again and hold. The new name, icon and app ID are in pull request 2 (open). Its CI has never run, so the Linux build and
+  the Linux ImageMagick path are untested. Do not rename the GitHub repository after a release: installed copies only accept updates from
+  `rajendrabraut/Composa` (`UpdateCheck.cs`, `AppInfo.Repository`).
 - Read at dvdstelt/Composa 86529d3 (MIT, .NET 10 + Avalonia); nothing was run. Fix in the owner's fork, in this order:
   1. HIGH `Composa.Core/IO/ProjectFile.cs:161-166`: mask and image share a cache key, so a crafted project can corrupt memory.
   2. HIGH `IO/ImageFiles.cs:22-27`, `BundledImageMagick.cs:51`: the ImageMagick fallback skips the pixel limit and any format limit.
@@ -61,3 +64,42 @@
 ### R-013 [LOW] Local database tests run on SQLite, not SQL Server — OPEN (accepted)
 - Docker makes the owner's PC hang. Page tests run locally on SQLite in a scratch host; SQL Server locks, migrations and
   date functions are only proven by CI on a pull request.
+
+### R-014 [HIGH] A signed-in member can affect other users through formatted text — OPEN (T-025)
+- Found 2026-12-29 and confirmed by a small local check. It needs an account; visitors without one cannot use it. The detail is kept out of this public
+  repository until it is fixed. Until then, give accounts only to people you trust.
+
+### R-015 [MEDIUM] Open pages keep the old rights — OPEN (T-026)
+- No component re-checks a user while a page stays open (`Program.cs` registers only the default provider). A deleted user, or an admin made a member,
+  keeps those rights on a page that is already open. New page loads are re-checked by the sign-in cookie, by default every 30 minutes.
+
+### R-016 [MEDIUM] Commonlyz sends no Content-Security-Policy of its own — OPEN (T-027)
+- `CLAUDE.md` §4 says web pages run under a strict policy. That is true for Kamala and for MarketDesk's chart page, not for the rest of Commonlyz.
+
+### R-017 [MEDIUM] Compose starts with known passwords — OPEN (T-028)
+- `docker-compose.yml:9,11,29,33`: if the variables are not set, the database and first admin get passwords printed in this repository, port 1433 is open to
+  the network, and the app connects as `sa`. Set `MSSQL_SA_PASSWORD` and `ADMIN_PASSWORD` before starting it anywhere but on your own PC.
+
+### R-018 [MEDIUM] No rate limits on Commonlyz's public pages — OPEN (T-029)
+- Anyone can send a published form without end. Anyone can book every free slot, and each booking sends an email to whatever address was typed. Sign-in
+  locks one account after 5 failures but does not slow someone who tries many accounts.
+
+### R-019 [MEDIUM] PDF to Word skips the pixel limit — OPEN (T-030)
+- `engines/docengine/docengine/commands.py:211,255`. PDF to image has the limit (lines 108-109). Only the 4 GB memory cap per process stops a giant page.
+
+### R-020 [LOW] An engine run can outlast its time limit — OPEN (T-031)
+- `ProcessRunner.cs:83-85,105`: writing the input and reading the last output are outside the time limit. On Linux `EndRun` ends nothing, so a leftover child
+  can keep a run, and its place in the queue, open. On systems other than Windows and Linux no limits apply at all. Kamala is not deployed yet.
+
+### R-021 [LOW] An expired file can stay on disk — OPEN (T-033)
+- `DiskJobStore.cs:97-103` forgets the job before deleting its folder, so a delete that fails is never tried again until restart. It can no longer be downloaded.
+
+### R-022 [LOW] SlotBook cancel tokens are stored readable — OPEN (T-034)
+- Someone who can read the database could cancel bookings. The other public links (ClientCollect) are stored hashed.
+
+### R-023 [MEDIUM] The guard hook does not catch every push or merge — OPEN (T-035)
+- Its own 75 tests pass. It misses `gh` with an option before the command (`gh -R owner/repo pr merge`), `gh pr --repo … merge`, commands after a single
+  `&`, commands inside `bash -c` or `$( )`, `gh api graphql`, `gh release create`, and workflow files changed with `sed`.
+- It lets a command through when it cannot answer. With under 400 MB free, 2 of 8 runs wrongly allowed a push that it blocks when run alone (cause not
+  proven). One call took 10-14 s then, and the hook is stopped at 15 s.
+- `main` has no protection on GitHub, so nothing behind the guard stops a direct push. GitHub's branch protection does not depend on this PC.

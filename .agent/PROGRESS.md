@@ -112,3 +112,16 @@ STATUS: IN_PROGRESS
 ## 2026-12-29 — Merged
 - Commonlyz pull request 7 (merge commit f0b1fd4) and Composa pull request 1, both with the owner's go-ahead.
 - The owner set merging to "ask"; `guard.tests.ps1` and `CLAUDE.md` now say the same.
+
+## 2026-12-29 — Review of everything so far, remaining work listed — DONE
+- Changed: `.agent/*` only. New: T-025 to T-041, R-014 to R-023, Q-005 to Q-010. Corrected: T-019 to T-023 and R-012, which were out of date.
+- Read in full: UploadCheck, AppHub, the guard, the engine sandbox and runner, docengine, Kamala's API. MarketDesk except about 50 lines of its drawing code.
+  Sampled: sign-in, user admin, TeamWiki, DailyJournal, ClientCollect, FormFlow, SlotBook, PixelSqueeze, the redirects, workflows, compose, IIS script.
+  Kamala Studio: pull request 1 and the rename (pull request 2), read only.
+- No security problem found in UploadCheck, AppHub or what was read of MarketDesk. No module references another; no page uses a DbContext; every module's
+  admin pages need sign-in; no secrets found in the source.
+- Verification: `guard.tests.ps1` → 75/75. `node --test tests/MarketDesk/engine.test.mjs` → 10/10. R-014 confirmed with a small check outside the app.
+  GitHub: pull requests 7 and 8 and `main` are green. Kamala Studio: no old name left where a user sees it, except credits.
+- Not run: builds, .NET, Kamala and Rust tests, the package scan, Docker, and the Kamala Studio installer, because the PC was short of memory while another
+  session was building. R-015, R-018, R-020 and R-021 come from reading the code. Not read: the Rust engine and Kamala's web scripts.
+- Next: T-025. Owner: Q-005 to Q-008.

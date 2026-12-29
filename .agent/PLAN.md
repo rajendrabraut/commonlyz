@@ -56,9 +56,32 @@ a page each, fork repos that must be changed, and give Mac-only apps a Windows v
 | ID | Task | Status | Evidence |
 |---|---|---|---|
 | T-018 | Security review of the 14 repos in quarantine (nothing run) — check: a verdict with findings per repo | done | five reviewer reports; verdicts in `Catalog.cs` |
-| T-019 | UploadCheck module (from YT-Channel-Saver) — check: UploadCheckTests | done, CI pending | page tests on SQLite; full flow in Edge 2026-12-28 |
-| T-020 | MarketDesk module (from OpenTick, fixed) — check: engine tests, MarketDeskTests, browser | done, CI pending | engine tests 10/10 (5 of them failed before the review fixes); orders, limits and layout checked in Edge 2026-12-28 |
-| T-021 | AppHub: one page per repo, launch link never shown for "do not use" — check: AppHubTests, PlatformTests | done, CI pending | 15 pages open in Edge; no link for the 3 "do not use" apps |
-| T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | in progress | fork https://github.com/rajendrabraut/Composa, branch `agent/security-fixes`: R-012 items 1-6 fixed with tests. Left: own name, icons and app id, signing, licence confirmation, first release |
-| T-023 | Forks of the repos that need changes | todo | Composa done; fork the others only when they will really be changed |
+| T-019 | UploadCheck module (from YT-Channel-Saver) — check: UploadCheckTests | done | PR 7: all 4 checks passed; full flow in Edge 2026-12-28 |
+| T-020 | MarketDesk module (from OpenTick, fixed) — check: engine tests, MarketDeskTests, browser | done | PR 7: all 4 checks passed; engine tests 10/10, again 2026-12-29 (not in CI, T-036) (5 of them failed before the review fixes); orders, limits and layout checked in Edge 2026-12-28 |
+| T-021 | AppHub: one page per repo, launch link never shown for "do not use" — check: AppHubTests, PlatformTests | done | PR 7: all 4 checks passed; 15 pages open in Edge; no link for the 3 "do not use" apps |
+| T-022 | Windows version of Compositor — check: reviewed, builds and starts on Windows from the owner's fork | in progress | fork https://github.com/rajendrabraut/Composa, pull request 1 (R-012 items 1-6) merged; pull request 2 (name Kamala Studio, icon, app ID) open. Left: T-037 to T-040 |
+| T-023 | Forks of the repos that need changes: GenOffice, Concat, Anarlog, Vibe-Trading, Pascal Editor — check: per app, each High and Medium finding in `Catalog.cs` has a test that failed first | blocked(Q-008) | none of the five is forked; only Composa is |
 | T-024 | Raise the Microsoft 10.0.13 packages to 10.0.16 (CVE-2026-133289, CVE-2026-136581) — check: build without NU1902/NU1903 | done | full build 0 warnings; 0 vulnerable packages in 27 projects |
+
+## Tasks (milestone M3 Review follow-ups, audit of 2026-12-29)
+In working order. "Owner first" means the owner must answer or act before the task starts. Findings: R-014 to R-023.
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| T-025 | Make formatted text safe to show to other users (R-014, HIGH) — check: new cases in `CoreTests` fail first, then pass; normal formatting in TeamWiki and DailyJournal still works | todo | |
+| T-026 | End access on open pages when a user is deleted or stops being an admin (R-015) — check: a test with a changed user shows the open session is signed out within the check interval | todo | |
+| T-027 | Security headers for Commonlyz: Content-Security-Policy, nosniff, Referrer-Policy, HSTS (R-016) — check: `PlatformTests` asserts the headers; MarketDesk keeps its own stricter policy; every module page opens without a console error | todo | after T-025 |
+| T-028 | Compose file: no built-in passwords, SQL Server port on this PC only (R-017) — check: `docker compose config` fails with a clear message when a password is missing | blocked(Q-005) | owner first: production settings |
+| T-029 | Rate limits for sign-in and for sending public forms and bookings (R-018) — check: a test sends more than the limit and is refused; normal use is not | todo | |
+| T-030 | PDF to Word: apply the pixel limit to scanned pages and embedded pictures (R-019) — check: a docengine test with one giant page stays inside `max_pixels` | todo | |
+| T-031 | Engine runner: one time limit covers writing the input and reading the output, and Linux ends leftover child processes (R-020) — check: a ProcessSandbox test on Linux with a child that keeps the pipe open ends at the time limit | todo | |
+| T-032 | Kamala API answers 400, not 500, when an edit step is null or has no type (`Contracts/Requests.cs:14,40`) — check: ApiTests cases for both | todo | |
+| T-033 | Expired job folders that could not be deleted are tried again (`DiskJobStore.cs:97-103`, R-021) — check: a test holds a file open, releases it, and the next pass deletes the folder | todo | |
+| T-034 | Store SlotBook cancel tokens hashed, as §4 requires (`SlotBookDb.cs:50`, R-022) — check: links sent before the change still cancel; no raw token in the table | todo | needs a migration that converts existing rows |
+| T-035 | Protect `main` on GitHub, then close the guard's gaps (R-023) — check: a direct push is refused by GitHub; new cases in `guard.tests.ps1` pass | blocked(Q-006) | owner first: only the owner changes the guard |
+| T-036 | CI: run the MarketDesk engine tests (R-011) and pin actions to commits — check: the CI log shows 10 engine tests | blocked(Q-005) | owner first: workflow edit |
+| T-037 | Kamala Studio: get pull request 2 checked by CI before it is merged — check: the fork's `ci.yml` is green on Windows and Linux | todo | Actions is enabled in the fork but has never run; pull request 2 has no checks |
+| T-038 | Kamala Studio: test the installer next to Composa — check: install both, uninstall Kamala Studio, and a `.cmps` file still opens in Composa | todo | `composa.iss:68` removes the shared default on uninstall, so this is expected to fail first |
+| T-039 | AppHub and README: replace the old Composa branch note with Kamala Studio (`Catalog.cs:145`) — check: AppHubTests; the page names the merged fork | todo | after pull request 2 is merged |
+| T-040 | First Kamala Studio release — check: installer from the release starts on Windows, checksums match, the next version is offered as an update | blocked(Q-007) | owner first: signing and permission. After T-037, T-038 |
+| T-041 | Put .NET 10.0.16 on every server that runs Commonlyz (R-009) — check: `dotnet --list-runtimes` on the server | todo | owner first: only the owner can reach the servers |
