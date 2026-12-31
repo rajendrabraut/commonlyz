@@ -1,4 +1,4 @@
-# Keeps the pinned GitHub Actions current: each update PR moves the commit SHA and its version comment together.
+# Dependabot: pinned GitHub Actions monthly; app dependencies weekly, minor and patch updates grouped into one PR per ecosystem.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -6,3 +6,61 @@ updates:
     schedule: { interval: monthly }
     groups:
       actions: { patterns: ["*"] }
+  - package-ecosystem: nuget
+    directories:
+      - "/src/Commonlyz.Core"
+      - "/src/Commonlyz.Web"
+      - "/src/Kamala.Api"
+      - "/src/Kamala.Application"
+      - "/src/Kamala.Domain"
+      - "/src/Kamala.Infrastructure"
+      - "/src/Kamala.Web"
+      - "/src/Modules/Commonlyz.Modules.AppHub"
+      - "/src/Modules/Commonlyz.Modules.BudgetPlan"
+      - "/src/Modules/Commonlyz.Modules.ClientCollect"
+      - "/src/Modules/Commonlyz.Modules.DailyJournal"
+      - "/src/Modules/Commonlyz.Modules.FormFlow"
+      - "/src/Modules/Commonlyz.Modules.LinkHub"
+      - "/src/Modules/Commonlyz.Modules.MarketDesk"
+      - "/src/Modules/Commonlyz.Modules.PixelSqueeze"
+      - "/src/Modules/Commonlyz.Modules.ShortLink"
+      - "/src/Modules/Commonlyz.Modules.SlotBook"
+      - "/src/Modules/Commonlyz.Modules.SplitShare"
+      - "/src/Modules/Commonlyz.Modules.StatusBoard"
+      - "/src/Modules/Commonlyz.Modules.StockRoom"
+      - "/src/Modules/Commonlyz.Modules.TaskBoard"
+      - "/src/Modules/Commonlyz.Modules.TeamChat"
+      - "/src/Modules/Commonlyz.Modules.TeamWiki"
+      - "/src/Modules/Commonlyz.Modules.TimeTrack"
+      - "/src/Modules/Commonlyz.Modules.UploadCheck"
+      - "/tests/Commonlyz.Tests"
+      - "/tests/Kamala.Tests"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      nuget-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: docker
+    directories:
+      - "/"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      docker-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: pip
+    directories:
+      - "/engines/docengine"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: cargo
+    directories:
+      - "/engines/imgcore"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor-and-patch:
+        update-types: ["minor", "patch"]
