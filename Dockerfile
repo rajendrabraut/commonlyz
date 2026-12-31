@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ── Build: one solution, one publish (host + all 18 module libraries) ─────────
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 # Publish for one Linux RID so only that platform's native libraries (SkiaSharp, SqlClient) ship.
 ARG TARGETARCH=amd64
 WORKDIR /src
