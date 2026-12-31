@@ -40,7 +40,12 @@ docker compose up -d sql                       # SQL Server 2022 on :1433
 dotnet run --project src/Commonlyz.Web         # http://localhost:5100
 ```
 To see real emails locally, run a catch-all SMTP server such as [Mailpit](https://mailpit.axllent.org) (`docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`) and start the app with `Email__Host=localhost Email__Port=1025 Email__Security=None`.
-Development sign-in: `admin@commonlyz.local` / `Admin123!` (from `appsettings.Development.json`). Every module's migrations run on startup.
+Before the first run, give the first admin a password of your own. It stays in your user secrets, outside the repository:
+```bash
+dotnet user-secrets --project src/Commonlyz.Web set "Admin:Email" "admin@commonlyz.local"
+dotnet user-secrets --project src/Commonlyz.Web set "Admin:Password" "<a password of your own>"
+```
+Every module's migrations run on startup.
 
 ### IIS (Windows, no Docker)
 Needs an elevated PowerShell. The script enables IIS (with WebSockets, which Blazor Server needs), installs the

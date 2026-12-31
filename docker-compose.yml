@@ -30,7 +30,7 @@ services:
       Database__MigrateOnStartup: "true"
       # First admin, created only when the database has no users. Change the password after signing in.
       Admin__Email: ${ADMIN_EMAIL:-admin@commonlyz.local}
-      Admin__Password: ${ADMIN_PASSWORD:-ChangeMe123!}
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       # Outgoing email. Leave SMTP_HOST empty to log emails instead of sending them.
       Email__Host: ${SMTP_HOST:-}
       Email__Port: ${SMTP_PORT:-587}
